@@ -4,7 +4,7 @@ Time Machine replays deterministic JavaScript transitions. It checks the observa
 
 ## Local review
 
-Open `docs/index.html` and choose Time Machine. The included examples model a saved university list, a cart and editor history. For your own code select **Custom JavaScript**, edit both functions and supply JSON values.
+Open `docs/index.html` and choose Time Machine. The included examples cover saved code snippets, a shopping cart and editor history. For your own code select **Custom JavaScript**, edit both functions and supply JSON values.
 
 - The initial state can be an object, array, number, string, boolean or null.
 - The sequence is an array of 1–30 JSON actions. An action could be `{"type":"save","id":7}`. Each version receives fresh copies of the same actions.

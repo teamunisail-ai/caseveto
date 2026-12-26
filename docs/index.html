@@ -288,7 +288,7 @@ td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;
       <div class="toolbar">
         <label for="journeyPreset">Scenario</label>
         <select id="journeyPreset">
-          <option value="0">UniSail · Saved universities</option>
+          <option value="0">Saved code snippets</option>
           <option value="1">Cart · Item count</option>
           <option value="2">Editor · Undo</option>
           <option value="3">Custom JavaScript</option>
@@ -1382,9 +1382,9 @@ if (startedInLab) {
 
 const timeExamples = [
   {
-    initial:{filter:'All', saved:[]}, steps:['Save Oxford','Filter UK','Clear filters','Save Delhi'],
+    initial:{filter:'All', saved:[]}, steps:['Save debounce.js','Filter JavaScript','Clear filters','Save retry.py'],
     before:(state, action) => {
-      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Filter JavaScript') return {...state, filter:'JavaScript'};
       if (action === 'Clear filters') return {...state, filter:'All'};
       if (action.startsWith('Save ')) {
         const name = action.slice(5);
@@ -1393,7 +1393,7 @@ const timeExamples = [
       return state;
     },
     after:(state, action) => {
-      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Filter JavaScript') return {...state, filter:'JavaScript'};
       if (action === 'Clear filters') return {filter:'All', saved:[]};
       if (action.startsWith('Save ')) {
         const name = action.slice(5);

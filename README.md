@@ -6,9 +6,46 @@ Your old function, a teammate's rewrite and a code assistant's suggestion pass t
 
 Every decision becomes a regression test. If none of the versions fits, CaseVeto finds the smallest group of answers that rules them all out together.
 
-## Try it in under a minute
+## Time Machine
 
-Download the repository, extract it and open [docs/index.html](docs/index.html) in a modern browser. No server, package installation or account is needed. The **Playground** opens with two editable JavaScript functions.
+Download the ZIP, extract it, and open [docs/index.html](docs/index.html). No account, server or installation is required. The demo opens with a simulated UniSail shortlist. It contains synthetic data and two example functions.
+
+1. Click **Replay** to watch the student save Oxford, filter results and clear the filter. At step three the new code also clears the saved list.
+2. Choose **Shortest change** to see a two-action reproduction. Click any step to compare the two states. A difference can be intentional.
+3. Click **Test changed lines**. CaseVeto tries independent rollbacks in temporary copies and runs the same journeys again. A suggested version is available for download when it improves the match.
+4. Choose whether to keep the before or after behavior, then **Export test**. Run `node --test journey.test.mjs` from the folder containing `solution.mjs` with your default export.
+
+Open **Edit functions and actions** to compare your own trusted JavaScript. Each function takes the current state and one action, then returns the next JSON state. Your sequence runs first. Additional journeys use the same distinct actions, starting with short sequences. Choose **My sequence only** if some action orders are invalid. Each journey starts from a fresh copy of the initial state.
+
+### Compare two Git revisions
+
+From the root of a trusted repository with Node.js 20+, Git and tar, run the following command. Use any two local commits that contain the configured target.
+
+```sh
+node time-machine.mjs HEAD~1 HEAD
+```
+
+The [sample configuration](caseveto.time.json) compares CaseVeto's actual review engine using 2,000 journeys across two features. For your own project, set a target and describe your actions. A target exporting a default `(state, action) => nextState` function needs no adapter.
+
+```json
+{
+  "target": "src/cart.mjs",
+  "features": [{
+    "name": "Cart quantity",
+    "initial": {"items": 0},
+    "actions": ["add", "remove", "clear"],
+    "journeys": [{"name":"Remove last item","steps":["add","remove"]}],
+    "limit": 500,
+    "depth": 7
+  }]
+}
+```
+
+[Time Machine documentation](docs/time-machine.md) covers adapters, GitHub Actions, reviewing a report, and the limits of the diagnosis.
+
+## JavaScript playground
+
+Choose the **Playground** tab to open two editable JavaScript functions.
 
 1. Start with **Sort numbers**. On `[10, 2, 1]`, the default JavaScript sort returns `[1, 10, 2]`. The numeric comparator returns `[1, 2, 10]`.
 2. Try another example or click **Start blank**. Paste two to four standalone functions, one in each editor. Use arrow functions or ordinary function declarations. Async functions also work.

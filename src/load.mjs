@@ -46,11 +46,11 @@ export async function load(file) {
 export async function pack(data) {
   validate(data);
   const read = path => readFile(new URL(path, import.meta.url), 'utf8');
-  const [html, styles, core, emit, lab, ui] = await Promise.all(
-    ['review.html','review.css','core.mjs','export.mjs','playground.mjs','review.mjs'].map(read));
+  const [html, styles, core, emit, lab, machine, ui, timeline] = await Promise.all(
+    ['review.html','review.css','core.mjs','export.mjs','playground.mjs','time.mjs','review.mjs','timeline.mjs'].map(read));
   // Strip only module headers. Example imports inside test templates must survive.
-  const js = [core, emit, lab, ui].map(source => source.replace(/^(?:import [^\n]+;\n)+/, ''))
-    .join('\n').replace(/^export (?=function |const )/gm, '');
+  const js = [core, emit, lab, machine, ui, timeline].map(source => source.replace(/^(?:import [^\n]+;\n)+/, ''))
+    .join('\n').replace(/^export (?=async function |function |const )/gm, '');
   const payload = JSON.stringify(data).replaceAll('<', '\\u003c');
   const assets = {styles, js, payload};
   return html.replace(/@@(styles|js|payload)@@/g, (_, key) => assets[key]);

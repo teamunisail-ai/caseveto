@@ -19,7 +19,7 @@ async function openReview(embedded = true) {
       set innerHTML(html) {
         this.html = html;
         for (const m of html.matchAll(/\bid="([^"]+)"/g)) nodes.set(m[1],element());
-        for (const attr of ['choice','edit','row','pick']) {
+        for (const attr of ['choice','edit','row','pick','moment']) {
           if (html.includes('data-' + attr) || this.attr === attr) {
             this.attr = attr;
             lists.set('[data-'+attr+']', [...html.matchAll(new RegExp('data-'+attr+'="(\\d+)"','g'))].map(element));
@@ -53,11 +53,14 @@ async function openReview(embedded = true) {
   };
   const start = new Function('document','URL','Worker','setTimeout','"use strict";\n' + js);
   start(document,url,TestWorker,(fn,ms) => ms===3000 ? setTimeout(fn,ms) : undefined);
+  await new Promise(resolve => setImmediate(resolve));
+  if (!embedded) $('labTab').click();
   if (embedded) {
     $('helpBtn').click();
     $('original').click();
   }
-  return { $, key:key => events.keydown({key, target:{tagName:'BODY'}}),
+  const readBlob = () => blob.text();
+  return { $, readBlob, key:key => events.keydown({key, target:{tagName:'BODY'}}),
     list:name => lists.get('[data-'+name+']'),
     async download(format) {
       $('format').value = format;
@@ -247,4 +250,63 @@ test('packed playground takes edited functions through comparison, review and ex
   assert.match($('runNotice').textContent,/Version A .*broken/);
   assert.equal($('run').disabled,false);
   assert.equal($('comparison').hidden,true);
+});
+
+test('Time Machine replays UniSail, locates a changed block and exports a tested version', async () => {
+  const {$,readBlob,list} = await openReview(false);
+  $('timeTab').click();
+  assert.equal($('timePane').hidden,false);
+  assert.match($('metrics').innerHTML,/500/);
+  assert.match($('traceInfo').innerHTML,/step 3/);
+  assert.match($('traceInfo').innerHTML,/saved/);
+  list('moment')[1].click();
+  assert.doesNotMatch($('states').innerHTML,/altered/);
+  $('shortPath').click();
+  assert.match($('traceInfo').innerHTML,/step 2/);
+  await $('runTime').click();
+  assert.equal($('timeNotice').textContent,'');
+  $('saveReport').click();
+  const report = JSON.parse(await readBlob());
+  assert.ok(report.changed>0 && report.changed<500);
+  $('saveJourney').click();
+  assert.match(await readBlob(),/solution.mjs/);
+  await $('locate').click();
+  assert.match($('diagnosis').textContent,/0 still differ/);
+  $('saveCandidate').click();
+  const fixed = await readBlob();
+  assert.match(fixed,/state.saved.includes/);
+  assert.doesNotMatch(fixed,/saved:\[\]/);
+  $('journeyPreset').value='2';
+  await $('journeyPreset').onchange();
+  $('saveReport').click();
+  assert.ok(JSON.parse(await readBlob()).newErrors>0);
+  $('journeyLimit').value='1';
+  $('sequence').value='["X","Undo"]';
+  $('oldStep').value='(s, a) => a';
+  $('newStep').value='(s, a) => a';
+  await $('runTime').click();
+  $('saveReport').click();
+  const identical=JSON.parse(await readBlob());
+  assert.equal(identical.total,1);
+  assert.equal(identical.changed,0);
+});
+
+test('Time Machine reloads data-only Git reports, recomputes results and does not trust markup', async () => {
+  const {$, readBlob} = await openReview(false);
+  $('timeTab').click();
+  $('saveReport').click();
+  const feature = JSON.parse(await readBlob());
+  const expected = feature.changed;
+  feature.name = '<b>Unsafe</b>';
+  feature.changed = 0;
+  const report = {format:'caseveto-time-1',features:[feature]};
+  $('impactFile').files = [{size:2000,text:async()=>JSON.stringify(report)}];
+  await $('impactFile').onchange();
+  assert.equal($('fixPanel').hidden,true);
+  assert.match($('metrics').innerHTML,new RegExp('>'+expected+'<'));
+  assert.match($('featureSelect').innerHTML,/&lt;b&gt;/);
+  assert.match($('traceInfo').innerHTML,/step 2/);
+  $('impactFile').files = [{size:10,text:async()=>'{"cases":[]}'}];
+  await $('impactFile').onchange();
+  assert.match($('timeNotice').textContent,/Could not open/);
 });

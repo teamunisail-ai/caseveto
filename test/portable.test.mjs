@@ -252,10 +252,11 @@ test('packed playground takes edited functions through comparison, review and ex
   assert.equal($('comparison').hidden,true);
 });
 
-test('Time Machine replays UniSail, locates a changed block and exports a tested version', async () => {
+test('Time Machine replays saved code snippets, locates a changed block and exports a tested version', async () => {
   const {$,readBlob,list} = await openReview(false);
   $('timeTab').click();
   assert.equal($('timePane').hidden,false);
+  assert.deepEqual(JSON.parse($('sequence').value),['Save debounce.js','Filter JavaScript','Clear filters','Save retry.py']);
   assert.match($('metrics').innerHTML,/500/);
   assert.match($('traceInfo').innerHTML,/step 3/);
   assert.match($('traceInfo').innerHTML,/saved/);

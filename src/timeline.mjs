@@ -3,9 +3,9 @@ import {execute,expression} from './playground.mjs';
 
 const timeExamples = [
   {
-    initial:{filter:'All', saved:[]}, steps:['Save Oxford','Filter UK','Clear filters','Save Delhi'],
+    initial:{filter:'All', saved:[]}, steps:['Save debounce.js','Filter JavaScript','Clear filters','Save retry.py'],
     before:(state, action) => {
-      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Filter JavaScript') return {...state, filter:'JavaScript'};
       if (action === 'Clear filters') return {...state, filter:'All'};
       if (action.startsWith('Save ')) {
         const name = action.slice(5);
@@ -14,7 +14,7 @@ const timeExamples = [
       return state;
     },
     after:(state, action) => {
-      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Filter JavaScript') return {...state, filter:'JavaScript'};
       if (action === 'Clear filters') return {filter:'All', saved:[]};
       if (action.startsWith('Save ')) {
         const name = action.slice(5);

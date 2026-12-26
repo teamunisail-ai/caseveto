@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>CaseVeto · Blind code review</title>
+<style>@@styles@@</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="branch" viewBox="0 0 24 24"><path d="M5 6v12m0-3c0-6 14 0 14-9"/><circle cx="5" cy="4" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="19" cy="4" r="2"/></symbol>
+<symbol id="open" viewBox="0 0 24 24"><path d="M4 19h16a1 1 0 0 0 1-1V8H11L9 5H3v13a1 1 0 0 0 1 1ZM3 11h18"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M4 11h10a6 6 0 0 1 6 6v1M9 6l-5 5 5 5"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+<symbol id="list" viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M3 6h1M3 12h1M3 18h1"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3h.01"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5m-10 4h6m-6 4h4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+</svg>
+<header><nav>
+<div class="brand"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#414bf1"/><g fill="none" stroke="white" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"><path d="m13 10-7 7 7 7M21 10l7 7-7 7"/><path stroke="#bbfbc6" d="m13 17 3 3 5-7"/></g></svg>CaseVeto</div>
+<div class="actions"><button id="helpBtn" aria-label="How it works" class="plain"><svg><use href="#help"/></svg>How it works</button>
+<button id="loadBtn"><svg><use href="#open"/></svg>Load matrix</button></div>
+</nav></header>
+<main>
+  <div class="intro">
+    <div class="eyebrow"><span></span> Blind review</div>
+    <h1 id="title" tabindex="-1">What should this return?</h1>
+    <p id="desc">Choose the behavior you expect. Each answer becomes a regression test.</p>
+  </div>
+  <div class="layout">
+    <section class="panel" id="question" aria-label="Review"></section>
+    <aside>
+      <section class="panel path">
+        <h2><svg><use href="#branch"/></svg>Decision tree</h2>
+        <div id="diagram"></div>
+        <div id="stats" aria-live="polite"></div>
+      </section>
+      <section class="panel exports">
+        <h2><svg><use href="#file"/></svg>Test cases <span id="n"></span></h2>
+        <div id="history"></div>
+        <div class="download"><select id="format" aria-label="Test format"><option value="node">Node.js</option><option value="python">Python</option><option value="json">JSON</option></select>
+        <button class="primary" id="download"><svg><use href="#save"/></svg>Export</button></div>
+      </section>
+    </aside>
+  </div>
+  <footer><span><i></i>Offline · No code runs from the matrix</span><span>CaseVeto &nbsp; / &nbsp; v0.1.0</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle">
+  <div class="row"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg><use href="#x"/></svg></button></div>
+  <div id="body"></div>
+</dialog>
+<script id="matrix" type="application/json">@@payload@@</script>
+<script type="module">
+@@js@@
+</script>
+</body>
+</html>

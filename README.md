@@ -8,9 +8,9 @@ Every decision becomes a regression test. If none of the versions fits, CaseVeto
 
 ## Time Machine
 
-Download the ZIP, extract it, and open [docs/index.html](docs/index.html). No account, server or installation is required. The demo opens with a simulated UniSail shortlist. It contains synthetic data and two example functions.
+Download the ZIP, extract it, and open [docs/index.html](docs/index.html). No account, server or installation is required. The demo compares two versions of a code snippet manager.
 
-1. Click **Replay** to watch the student save Oxford, filter results and clear the filter. At step three the new code also clears the saved list.
+1. Click **Replay** to save `debounce.js`, filter by JavaScript and clear the filter. At step three the new version also erases the saved snippet.
 2. Choose **Shortest change** to see a two-action reproduction. Click any step to compare the two states. A difference can be intentional.
 3. Click **Test changed lines**. CaseVeto tries independent rollbacks in temporary copies and runs the same journeys again. A suggested version is available for download when it improves the match.
 4. Choose whether to keep the before or after behavior, then **Export test**. Run `node --test journey.test.mjs` from the folder containing `solution.mjs` with your default export.

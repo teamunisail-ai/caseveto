@@ -1,0 +1,33 @@
+name: CaseVeto Time Machine
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Replay both revisions
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node time-machine.mjs "$BASE" "$HEAD_SHA"
+      - name: Show the impact report
+        if: always() && hashFiles('caseveto-impact/report.md') != ''
+        run: cat caseveto-impact/report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('caseveto-impact/report.json') != ''
+        with:
+          name: caseveto-impact
+          path: caseveto-impact/
+          retention-days: 7

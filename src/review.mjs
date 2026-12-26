@@ -152,7 +152,7 @@ function browse() {
     }).join(''));
   document.querySelectorAll('[data-row]').forEach((b,i) => b.onclick = () => { manual = i; dialog.close(); render(true); });
 }
-$('helpBtn').onclick = () => { popup('How it works', `<p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
+$('helpBtn').onclick = () => { popup('How it works', `<p><b>Time Machine.</b> Compare two functions that take a state and an action. Run the same sequences through both versions. Use the timeline to inspect the first changed step, test a rollback or download a regression test. Differences may be intentional.</p><p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
 <p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
 <p><b>2. Follow the split.</b> Each branch represents one possible answer. Numbers count candidates. Green dots mark groups that cannot be split further. The diagram previews two levels. The question bound assumes automatic review without edits.</p>
 <p><b>3. Challenge a match.</b> Open All inputs to review extra cases. If no candidate fits, the smallest conflict shows which expectations rule them out together.</p>
@@ -199,7 +199,7 @@ $('download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 document.addEventListener('keydown', e => {
-  if (!$('lab').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if ($('reviewPane').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
   if (/^[a-l]$/i.test(e.key)) document.querySelectorAll('[data-choice]')[e.key.toUpperCase().charCodeAt(0)-65]?.click();
 });
 render();
@@ -209,6 +209,8 @@ let comparison = null, running = null, editorCount = 0;
 let currentName = 'compare', changed = false, reviewOrigin = null;
 const startedInLab = review.data.playground === true;
 function showPane(lab) {
+  $('timePane').hidden = true;
+  $('timeTab').setAttribute('aria-pressed', 'false');
   $('lab').hidden = !lab;
   $('reviewPane').hidden = lab;
   $('labTab').setAttribute('aria-pressed', String(lab));

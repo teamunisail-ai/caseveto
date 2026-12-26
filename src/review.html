@@ -29,9 +29,82 @@
 </nav></header>
 <main>
   <div class="tabs" aria-label="Workspace">
+    <button id="timeTab" aria-pressed="false">Time Machine</button>
     <button id="labTab" aria-pressed="true">Playground</button>
     <button id="reviewTab" aria-pressed="false">Blind review</button>
   </div>
+  <section id="timePane" aria-label="Time Machine" hidden>
+    <div class="intro">
+      <div class="eyebrow"><span></span> Time Machine</div>
+      <h1>What changed for users?</h1>
+      <p>Replay the same actions on two versions. Inspect the first difference and test a possible fix.</p>
+    </div>
+    <div class="panel timeSettings">
+      <div class="toolbar">
+        <label for="journeyPreset">Scenario</label>
+        <select id="journeyPreset">
+          <option value="0">UniSail · Saved universities</option>
+          <option value="1">Cart · Item count</option>
+          <option value="2">Editor · Undo</option>
+          <option value="3">Custom JavaScript</option>
+        </select>
+        <select aria-label="Journey limit" id="journeyLimit">
+          <option value="1">My sequence only</option>
+          <option value="100">Up to 100 journeys</option>
+          <option value="500" selected>Up to 500 journeys</option>
+          <option value="2000">Up to 2,000 journeys</option>
+        </select>
+        <button id="runTime" class="primary">Run comparison <svg><use href="#next"/></svg></button>
+        <button id="stopTime" hidden>Stop</button>
+      </div>
+      <div class="fileBar"><button id="openImpact">Open a saved report</button>
+        <input type="file" id="impactFile" aria-label="Choose a journey report" accept=".json,application/json" hidden>
+        <select id="featureSelect" aria-label="Reported feature" hidden></select>
+        <small id="readOnlyHint">Load report.json from GitHub Actions to replay a pull request.</small>
+      </div>
+      <details id="timeEdit">
+        <summary>Edit functions and actions</summary>
+        <p>Each JavaScript function takes <code>(state, action)</code> and returns the next JSON state. Only run trusted functions.</p>
+        <div class="editors">
+          <div class="editor"><div class="editorHead"><label for="oldStep">Before</label><small>JavaScript</small></div>
+          <textarea id="oldStep" spellcheck="false" rows="8"></textarea></div>
+          <div class="editor"><div class="editorHead"><label for="newStep">After</label><small>JavaScript</small></div>
+          <textarea id="newStep" spellcheck="false" rows="8"></textarea></div>
+        </div>
+        <div class="timeGrid">
+          <label>Initial state · JSON<textarea id="initialState" spellcheck="false" rows="4"></textarea></label>
+          <label>Your sequence · JSON array<textarea id="sequence" spellcheck="false" rows="4"></textarea></label>
+        </div>
+        <p>We run this sequence first, then try combinations of its actions up to 8 steps long. Each journey starts from the same initial state.</p>
+      </details>
+      <div id="timeNotice" role="status"></div>
+    </div>
+    <section id="impact" hidden aria-label="Impact report">
+      <div id="metrics"></div>
+      <small id="timeCost"></small>
+      <div class="panel tracePanel">
+        <div class="toolbar"><h2>Journey replay</h2><select id="caseSelect" aria-label="Select a journey"></select><button id="shortPath">Shortest change</button></div>
+        <div id="traceInfo"></div>
+        <div class="steps" id="timeSteps" aria-label="Steps"></div>
+        <div id="states" class="timeGrid"></div>
+        <div class="row playbar"><button id="prevStep">← Back</button><button id="replay">Replay</button><button id="nextStep">Next →</button></div>
+      </div>
+      <div class="panel diagnose" id="fixPanel">
+        <div class="toolbar"><h2>Check a fix</h2><button id="locate">Test changed lines</button></div>
+        <p id="diagnosis">Try reversing one edit at a time and rerun the journeys. Your code stays untouched.</p>
+        <div id="correction"></div>
+      </div>
+      <div class="panel timeExport" id="timeExport">
+        <h2>Keep this journey as a test</h2>
+        <p>Choose which version defines the expected behavior. Run the exported Node test beside your default export in <code>solution.mjs</code>.</p>
+        <div class="toolbar">
+          <select id="expectedSide" aria-label="Expected behavior"><option value="before">Keep before</option><option value="after">Keep after</option></select>
+          <button id="saveJourney" class="primary">Export test</button>
+          <button id="saveReport">Download JSON report</button>
+        </div>
+      </div>
+    </section>
+  </section>
   <section id="lab" aria-label="JavaScript playground">
     <div class="intro">
       <h1>Compare your code</h1>
@@ -99,7 +172,7 @@
     </aside>
   </div>
   </section>
-  <footer><span><i></i>Runs locally · No account needed</span><span>CaseVeto &nbsp; / &nbsp; v0.2.0</span></footer>
+  <footer><span><i></i>Runs locally · No account needed</span><span>CaseVeto &nbsp; / &nbsp; v0.3.0</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="row"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg><use href="#x"/></svg></button></div>

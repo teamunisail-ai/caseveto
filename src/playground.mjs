@@ -103,10 +103,15 @@ export function edgeCases(inputs) {
   return extra;
 }
 
-export function workerSource(code) {
+export function expression(code) {
   const expr = code.trim().replace(/^export\s+default\s+/, '')
     .replace(/^(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*/, '').replace(/;+\s*$/, '');
   if (!expr || expr.length > 24000) throw Error('Use a function of 1–24,000 characters.');
+  return expr;
+}
+
+export function workerSource(code, limit = 500000) {
+  const expr = expression(code);
   // A fresh worker per version keeps the UI responsive. Only run trusted code.
   return `"use strict";
 ${canonical.toString()}
@@ -123,7 +128,7 @@ ${expr}
       row++;
       const result = canonical(await fn(...args));
       size += result.length;
-      if (size > 500000) throw Error('Output is too large.');
+      if (size > ${limit}) throw Error('Output is too large.');
       out.push(JSON.parse(result));
     }
     self.postMessage({out});
@@ -133,9 +138,9 @@ ${expr}
 };`;
 }
 
-export function execute(code, inputs, signal) {
+export function execute(code, inputs, signal, limit = 500000) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([workerSource(code)], {type:'text/javascript'}));
+    const url = URL.createObjectURL(new Blob([workerSource(code,limit)], {type:'text/javascript'}));
     let worker, timer, ended = false;
     function finish(err, values) {
       if (ended) return;

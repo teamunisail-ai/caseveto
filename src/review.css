@@ -183,3 +183,63 @@ td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;
 .pickRow svg{width:15px;color:var(--muted)}
 .editors:has(>.editor:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:850px){.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:1fr}}
+
+/* Time Machine */
+#timePane .intro{padding:30px 0 23px}
+#timePane .intro h1{margin:8px 0}
+.timeSettings,.tracePanel,.diagnose,.timeExport{padding:20px 22px}
+.timeSettings .toolbar{margin:0}
+#runTime,#locate,#shortPath{margin-left:auto}
+#timeEdit{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+#timeEdit summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px}
+#timeEdit p{margin:12px 0;font-size:14px}
+#timeEdit .editor textarea{font-size:13px}
+.timeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.timeGrid label{font-weight:600;font-size:14px}
+.timeGrid textarea{margin-top:6px;display:block;width:100%;font:14px/1.55 var(--mono)}
+#timeNotice:not(:empty){margin-top:12px}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-radius:14px}
+.metric b{font-size:26px;letter-spacing:-1px}
+.metric.warn b{color:#b1481e}
+.metric small{white-space:nowrap;font-size:14px}
+#impact{display:grid;gap:16px;margin-top:16px}
+#caseSelect{max-width:100%;margin-left:10px}
+#traceInfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px;color:#48516b}
+#traceInfo strong{color:var(--ink)}
+#traceInfo code{color:#3842cf;overflow-wrap:anywhere}
+.steps{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.steps button{font-size:13px;padding:8px 12px;overflow-wrap:anywhere}
+.steps button.split{border-color:#eeae81;background:#fff2e6;color:#9d4113}
+.steps button[aria-pressed=true]{background:#414bf1;color:#fff;border-color:#414bf1}
+.steps button.split[aria-pressed=true]{background:#b24918;color:white;border-color:#b24918}
+.snapshot{border-radius:12px;padding:15px 18px;background:#141b30;color:#aaeecd}
+.snapshot b{font:600 12px var(--mono);color:#c3cceb;letter-spacing:1px;text-transform:uppercase}
+.snapshot pre{font:14px/1.5 var(--mono);margin:8px 0 0;max-height:250px;overflow:auto}
+.snapshot.altered{color:#ffbf93}
+.playbar{margin-top:14px}
+.playbar button{padding:7px 14px}
+#correction .timeGrid,.timeExport .toolbar{margin:14px 0}
+.timeExport p{margin-top:8px}
+#timePane .toolbar h2{margin-right:5px}
+@media(max-width:960px){
+  .metric{flex-direction:column;gap:0;padding:10px 15px}
+  #runTime,#locate,#shortPath,#caseSelect{margin-left:0}
+}
+@media(max-width:680px){
+  .tabs{gap:0;justify-content:space-between}
+  .tabs button{font-size:13px;padding:10px 3px}
+  #metrics{grid-template-columns:1fr 1fr;gap:8px}
+  .metric b{font-size:21px}
+  .metric small{font-size:13px}
+  .timeSettings,.tracePanel,.diagnose,.timeExport{padding:14px}
+  .timeGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .timeSettings .toolbar>*{width:100%}
+  .timeSettings .toolbar{gap:8px}
+  .snapshot pre{font-size:13px}
+  #impact{grid-template-columns:minmax(0,1fr)}
+  .steps button{padding:6px 9px}
+}
+.fileBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.fileBar button,.fileBar select{font-size:13px;padding:7px 11px}
+.fileBar small{font-size:13px}

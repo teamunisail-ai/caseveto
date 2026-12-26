@@ -1,11 +1,13 @@
 import {canonical, createReview, count, contract} from './core.mjs';
 import {tests} from './export.mjs';
+import {presets, parseCases, edgeCases, execute, matrixFromColumns} from './playground.mjs';
 
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const escape = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const renderValue = v => escape(canonical(v));
-let review = createReview(JSON.parse($('matrix').textContent));
+const original = JSON.parse($('matrix').textContent);
+let review = createReview(original);
 let answers = [], undoStack = [], manual = -1;
 const dialog = $('modal');
 
@@ -150,11 +152,14 @@ function browse() {
     }).join(''));
   document.querySelectorAll('[data-row]').forEach((b,i) => b.onclick = () => { manual = i; dialog.close(); render(true); });
 }
-$('helpBtn').onclick = () => popup('How it works', `<p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
+$('helpBtn').onclick = () => { popup('How it works', `<p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
+<p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
 <p><b>2. Follow the split.</b> Each branch represents one possible answer. Numbers count candidates. Green dots mark groups that cannot be split further. The diagram previews two levels. The question bound assumes automatic review without edits.</p>
 <p><b>3. Challenge a match.</b> Open All inputs to review extra cases. If no candidate fits, the smallest conflict shows which expectations rule them out together.</p>
 <p><b>4. Export tests.</b> Use a default export in solution.mjs or a solve function in solution.py. Save your tests before closing the tab. Reviews live in memory.</p>
-<p>To review your own functions, run the repository CLI on a trusted local module.</p><code>node cli.mjs pack examples/slug.mjs review.html</code>`);
+<p>To compare a Python module, run the CLI on your computer and open the resulting matrix here.</p><code>node cli.mjs matrix examples/rounding.py matrix.json</code><button id="original">Review original matrix · ${escape(original.name)}</button>`);
+  $('original').onclick = () => startReview(original);
+};
 $('loadBtn').onclick = () => {
   popup('Load a matrix', `<p>Upload or paste a JSON table of observed results. Each row has one output per candidate, in order. Loading replaces the current review.</p>
     <input type="file" id="upload" aria-label="Choose JSON matrix" accept=".json,application/json">
@@ -176,9 +181,9 @@ $('loadBtn').onclick = () => {
   $('apply').onclick = () => {
     try {
       const next = createReview(JSON.parse($('raw').value));
-      review = next;
+      review = next; reviewOrigin = null;
       answers = []; manual = -1; undoStack = [];
-      dialog.close(); render(true);
+      dialog.close(); showPane(false); render(true);
     } catch (err) { $('error').textContent = err.message; }
   };
 };
@@ -194,7 +199,207 @@ $('download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 document.addEventListener('keydown', e => {
-  if (dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if (!$('lab').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
   if (/^[a-l]$/i.test(e.key)) document.querySelectorAll('[data-choice]')[e.key.toUpperCase().charCodeAt(0)-65]?.click();
 });
 render();
+
+// Playground state is separate from the last review, so switching tabs never runs code.
+let comparison = null, running = null, editorCount = 0;
+let currentName = 'compare', changed = false, reviewOrigin = null;
+const startedInLab = review.data.playground === true;
+function showPane(lab) {
+  $('lab').hidden = !lab;
+  $('reviewPane').hidden = lab;
+  $('labTab').setAttribute('aria-pressed', String(lab));
+  $('reviewTab').setAttribute('aria-pressed', String(!lab));
+}
+$('labTab').onclick = () => showPane(true);
+$('reviewTab').onclick = () => {
+  if (comparison && !answers.length && (reviewOrigin || startedInLab && review.data.playground)) {
+    startReview(comparison);
+  } else showPane(false);
+};
+
+function notice(text, error = false) {
+  $('runNotice').textContent = text;
+  $('runNotice').className = error ? 'error' : '';
+}
+function invalidate() {
+  comparison = null;
+  $('comparison').hidden = true;
+  changed = true;
+  notice('Inputs or code changed. Run again to compare.');
+}
+function editorValues() {
+  return Array.from({length:editorCount}, (_,i) => $('code'+i).value);
+}
+function editors(values) {
+  editorCount = values.length;
+  $('editors').innerHTML = values.map((_,i) => `<div class="editor">
+    <div class="editorHead"><label for="code${i}"><span>${String.fromCharCode(65+i)}</span> Version ${String.fromCharCode(65+i)}</label>
+    ${values.length > 2 ? `<button class="remove" id="drop${i}" aria-label="Remove version ${String.fromCharCode(65+i)}">${icon('x')}</button>` : '<small>JavaScript</small>'}</div>
+    <textarea id="code${i}" rows="5" spellcheck="false" autocapitalize="off" placeholder="x => x * 2"></textarea></div>`).join('');
+  values.forEach((code,i) => {
+    const field = $('code'+i);
+    field.value = code;
+    field.oninput = () => { currentName = 'compare'; invalidate(); };
+    if (values.length > 2) $('drop'+i).onclick = () => {
+      editors(editorValues().filter((_,j) => j !== i));
+      invalidate();
+    };
+  });
+  $('addVersion').disabled = editorCount >= 4;
+}
+$('addVersion').onclick = () => {
+  if (editorCount >= 4) return;
+  editors([...editorValues(),'']);
+  invalidate();
+  $('code'+(editorCount-1)).focus();
+};
+function inputHint() {
+  $('inputHint').textContent = $('mode').value === 'many'
+    ? 'One argument list per line. For add(2, 3), enter [2, 3].'
+    : 'One JSON value per line. Try [5, 12, 3], 42 or "some text".';
+}
+$('mode').onchange = () => { inputHint(); invalidate(); };
+$('inputs').oninput = invalidate;
+$('edge').onclick = () => {
+  try {
+    const many = $('mode').value === 'many';
+    const inputs = parseCases($('inputs').value,many);
+    const extra = edgeCases(inputs);
+    if (!extra.length) return notice('No new edge cases for these inputs. Try another example.');
+    const next = [...inputs,...extra].map(a => JSON.stringify(many ? a : a[0])).join('\n');
+    if (next.length > 60000) throw Error('The added cases would exceed 60,000 characters.');
+    $('inputs').value = next;
+    invalidate();
+    notice('Added ' + extra.length + ' edge cases. Run again to test them.');
+  } catch (err) { notice(err.message,true); }
+};
+
+function results(data) {
+  comparison = data;
+  const rows = data.rows.map((row,index) => ({...row, index, diff:new Set(row.outputs.map(v => canonical(v))).size > 1}));
+  const n = rows.filter(r => r.diff).length;
+  $('summary').textContent = n + ' of ' + rows.length + ' inputs differ';
+  const subset = rows.filter(r => !$('diffOnly').checked || r.diff);
+  const header = ['Input',...data.names,'Result'].map(name => '<th scope="col">'+escape(name)+'</th>').join('');
+  const body = subset.map(r => `<tr class="${r.diff?'different':'equal'}"><td><code>${r.args.length ? r.args.map(renderValue).join(', ') : '()'}</code></td>${r.outputs.map(v => '<td><code>'+renderValue(v)+'</code></td>').join('')}<td><button class="pickRow" data-pick="${r.index}" title="Choose expected output for input ${r.index+1}"><span>${r.diff?'Different':'Same'}</span>${icon('next')}</button></td></tr>`).join('');
+  $('table').innerHTML = subset.length ? `<table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>` : '<p>All versions agree on these inputs. Try adding edge cases.</p>';
+  document.querySelectorAll('[data-pick]').forEach((button,i) => {
+    button.onclick = () => startReview(data, subset[i].index);
+  });
+  $('comparison').hidden = false;
+}
+$('diffOnly').onchange = () => { if (comparison) results(comparison); };
+
+function applyPreset(id) {
+  const preset = presets[id];
+  changed = false;
+  $('preset').value = String(id);
+  $('mode').value = preset?.many ? 'many' : 'one';
+  $('diffOnly').checked = false;
+  currentName = preset?.name || 'compare';
+  inputHint();
+  notice('');
+  if (!preset) {
+    editors(['','']);
+    $('inputs').value = '';
+    comparison = null;
+    $('comparison').hidden = true;
+    $('code0').focus();
+    return;
+  }
+  editors(preset.versions.map(fn => fn.toString()));
+  $('inputs').value = preset.values.map(v => JSON.stringify(v)).join('\n');
+  const inputs = parseCases($('inputs').value,preset.many);
+  // Show an immediate preview using only the bundled functions.
+  const columns = preset.versions.map(fn => inputs.map(args => fn(...JSON.parse(canonical(args)))));
+  results(matrixFromColumns(preset.name,inputs,columns));
+}
+function requestPreset(id) {
+  if (!changed) { activePreset = String(id); return applyPreset(id); }
+  const old = activePreset;
+  $('preset').value = old;
+  popup('Replace your edits?', '<p>Switching examples will replace the functions and inputs in the playground. Your review stays available.</p><button id="replace" class="primary">Replace edits</button><button id="keep">Keep editing</button>');
+  $('replace').onclick = () => { dialog.close(); activePreset = String(id); applyPreset(id); };
+  $('keep').onclick = () => dialog.close();
+}
+let activePreset = '0';
+$('preset').innerHTML = presets.map((p,i) => `<option value="${i}">${escape(p.label)}</option>`).join('')+'<option value="-1">Your own code</option>';
+$('preset').onchange = () => requestPreset(Number($('preset').value));
+$('blank').onclick = () => requestPreset(-1);
+
+function startReview(data, selected = -1) {
+  const activate = () => {
+    if (reviewOrigin !== data) {
+      review = createReview(data);
+      reviewOrigin = data;
+      answers = []; undoStack = []; manual = -1;
+    }
+    manual = selected;
+    dialog.close();
+    showPane(false);
+    render(true);
+    $('reviewTab').scrollIntoView({block:'start'});
+  };
+  if (!answers.length || reviewOrigin === data) return activate();
+  popup('Start a new review?', '<p>Your current test cases will be cleared. Export them first if you want to keep them.</p><button class="primary" id="replace">Start new review</button><button id="keep">Cancel</button>');
+  $('replace').onclick = activate;
+  $('keep').onclick = () => dialog.close();
+}
+$('useResults').onclick = () => { if (comparison) startReview(comparison); };
+
+function busy(on) {
+  for (const id of ['mode','inputs','edge','preset','blank','run','blind','addVersion','loadBtn','reviewTab'])
+    $(id).disabled = on || (id === 'addVersion' && editorCount >= 4);
+  for (let i=0;i<editorCount;i++) {
+    $('code'+i).readOnly = on;
+    if (editorCount > 2) $('drop'+i).disabled = on;
+  }
+  $('stop').hidden = !on;
+}
+async function compare(blind) {
+  if (running) return;
+  const controller = new AbortController();
+  running = controller;
+  busy(true);
+  notice('Comparing versions…');
+  $('comparison').hidden = true;
+  try {
+    const inputs = parseCases($('inputs').value,$('mode').value === 'many');
+    const codes = editorValues();
+    const columns = await Promise.all(codes.map(async (code,i) => {
+      try { return await execute(code,inputs,controller.signal); }
+      catch (err) { throw Error('Version '+String.fromCharCode(65+i)+' · '+err.message); }
+    }));
+    const next = matrixFromColumns(currentName,inputs,columns);
+    const data = reviewOrigin && canonical(reviewOrigin) === canonical(next) ? reviewOrigin : next;
+    notice('');
+    if (blind) {
+      comparison = null;
+      startReview(data);
+    } else {
+      $('diffOnly').checked = false;
+      results(data);
+      $('comparison').scrollIntoView({block:'nearest'});
+    }
+  } catch (err) {
+    notice(controller.signal.aborted ? 'Comparison stopped.' : err.message,true);
+  } finally {
+    controller.abort();
+    running = null;
+    busy(false);
+  }
+}
+$('run').onclick = () => compare(false);
+$('blind').onclick = () => compare(true);
+$('stop').onclick = () => running?.abort();
+applyPreset(0);
+showPane(startedInLab);
+if (startedInLab) {
+  review = createReview(comparison);
+  reviewOrigin = comparison;
+  render();
+}

@@ -8,7 +8,21 @@ Every decision becomes a regression test. If none of the versions fits, CaseVeto
 
 ## Try it in under a minute
 
-Open [docs/index.html](docs/index.html) from a downloaded copy in a modern browser. The demo contains six versions of `slugify`. No server, account or package install is needed.
+Download the repository, extract it and open [docs/index.html](docs/index.html) in a modern browser. No server, package installation or account is needed. The **Playground** opens with two editable JavaScript functions.
+
+1. Start with **Sort numbers**. On `[10, 2, 1]`, the default JavaScript sort returns `[1, 10, 2]`. The numeric comparator returns `[1, 2, 10]`.
+2. Try another example or click **Start blank**. Paste two to four standalone functions, one in each editor. Use arrow functions or ordinary function declarations. Async functions also work.
+3. Type a JSON value on each line. Use **Multiple arguments** to call a function with an argument list such as `[2, 3]`. **Add edge cases** suggests extra inputs based on the values already present.
+4. Choose **Run comparison** to view all results, then click **Different** or **Same** to set an expectation for that row. Use **Review blindly** to jump straight to the questions without showing a new comparison table.
+5. Choose expected outputs and export your tests. Only reviewed cases are exported. Switching tabs keeps your work in memory until the tab closes.
+
+The six editable examples cover sorting, duplicate removal, rounding, text cleanup, fallback values and palindromes. For Python use the CLI below, then load its JSON matrix in the browser.
+
+**Trust boundary.** Only run code you trust. Edited JavaScript runs locally in a fresh worker per version, with a three-second limit for the entire list of inputs. Workers keep the interface responsive. They do not make hostile code safe. Matrix imports contain data only. Functions must return JSON-compatible results, and cannot rely on the page DOM or external imports.
+
+### Try the original six-way review
+
+Open **How it works** and choose **Review original matrix** in the bundled demo.
 
 | Input | Choose | Versions left |
 | --- | --- | --- |
@@ -102,10 +116,10 @@ For the explanation, a separate search finds the fewest decisions that leave exa
 - 2–12 versions, 1–120 distinct inputs and up to one million characters in a normalized matrix. The planner is exact within the supplied table. It does not invent inputs or prove program correctness.
 - Use plain JSON values. Object key order is ignored, array order matters and booleans differ from numbers. Numbers use JavaScript precision with absolute value at most `2^53 − 1`. Use strings for exact decimals or larger integers. Depth is limited to 32 levels including the matrix wrapper.
 - Only run trusted modules. The CLI imports and executes them with your local permissions. An exception aborts collection. Candidate calls receive fresh argument copies, but functions can still share external state.
-- The offline reviewer reads data. It does not execute candidate code. Names are hidden in questions but visible in the file and matrix editor. Check all inputs, names and outputs before sharing. Only open HTML from a source you trust.
+- The matrix reviewer only reads recorded data. The separate JavaScript playground runs functions from its editors when requested. Names are hidden in questions but visible in the file and matrix editor. Check all inputs, names and outputs before sharing. Only open HTML from a source you trust.
 
 ## Development
 
-Run `npm test` from the repository root. The tests include an exhaustive check of 4,096 binary tables, generated Node and Python suites, CLI replay and a simulated DOM for the standalone reviewer. See [CONTRIBUTING.md](CONTRIBUTING.md).
+Run `npm test` from the repository root. The tests include an exhaustive check of 4,096 binary tables, generated Node and Python suites, CLI replay, worker execution in Node threads and a simulated DOM for the standalone reviewer. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 [MIT license](LICENSE)

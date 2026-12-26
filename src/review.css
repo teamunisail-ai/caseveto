@@ -110,3 +110,76 @@ dialog .entry.done{background:#f2faf7}
   .call{margin:15px 0 4px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* JavaScript playground */
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:25px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:10px 16px}
+.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+#lab .intro{padding:16px 0 22px}
+#reviewPane .intro{padding-top:26px}
+.toolbar,.runbar,.editorHead,.editorHead label{display:flex;gap:10px;align-items:center}
+.toolbar,.runbar,.inputHead,.inputHead .actions,.comparison .row{flex-wrap:wrap}
+.toolbar{margin-bottom:16px}
+.toolbar label{font-weight:600;color:var(--muted)}
+.toolbar select,.toolbar button{padding:9px 13px}
+.toolbar #addVersion{margin-left:auto}
+.editors{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.editor{min-width:0;background:#171c30;color:#f6f7ff;border-radius:14px;overflow:hidden}
+.editorHead{justify-content:space-between;padding:11px 17px;border-bottom:1px solid #313955;min-height:52px}
+.editorHead label{font-weight:600;font-size:14px}
+.editorHead span{display:grid;place-items:center;font:600 13px var(--mono);border-radius:6px;background:#3b4174;color:#daddff;width:26px;height:26px}
+.editor:nth-child(even) .editorHead span{color:#a6f3d7;background:#214f4d}
+.editorHead small{font:12px var(--mono);color:#b0b8d2}
+.remove{border:none;background:transparent;color:#b0b8d2;padding:4px}
+.editor textarea,#inputs{display:block;resize:vertical;width:100%;font:15px/1.6 var(--mono);tab-size:2}
+.editor textarea{border:0;color:#d4e8ff;background:transparent;padding:15px 18px;min-height:128px;border-radius:0}
+.editor textarea:focus{outline:2px solid #999dff;outline-offset:-3px}
+.editor textarea::placeholder{color:#8993b4}
+.inputPanel{padding:19px 22px}
+.inputHead button,.inputHead select{font-size:13px;padding:8px 10px}
+#inputHint{display:block;color:var(--muted);font-size:14px;margin:4px 0 10px}
+#inputs{background:#f9faff;min-height:95px}
+.runbar{margin-top:14px;justify-content:space-between}
+.runbar small{color:var(--muted);font-size:13px}
+.runbar .actions{flex-wrap:wrap}
+#runNotice:not(:empty){margin-top:10px;font-size:14px}
+.comparison{margin-top:18px;scroll-margin:20px 0}
+.comparison .row{justify-content:flex-start;padding:18px 22px}
+#summary{color:#545ec8;font-size:14px;font-weight:600;background:#eeefff;border-radius:7px;padding:4px 9px}
+.filter{margin-left:auto;display:flex;align-items:center;color:var(--muted);font-size:14px;gap:4px}
+.filter input{accent-color:var(--blue)}
+#table{overflow:auto;max-height:390px;border-block:1px solid var(--line)}
+#table p{padding:16px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+td,th{padding:13px 21px;vertical-align:top;min-width:120px;max-width:400px}
+td+td,th+th{border-left:1px solid #e6e9f2}
+th{background:#f6f7fb;color:#57617b;position:sticky;top:0;font-size:13px}
+td{border-top:1px solid #e6e9f2}
+.different{background:#fffbf5}
+td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+.different span{background:#ffe9cf;color:#954705}
+.resultFoot button{margin-left:auto}
+.resultFoot p{font-size:14px}
+@media (max-width:740px){
+  .tabs{margin-top:12px}
+  .editors{grid-template-columns:1fr;gap:10px}
+  .editor textarea{font-size:14px;height:116px;min-height:95px}
+  .toolbar{gap:7px}
+  .toolbar label{display:none}
+  .toolbar select{max-width:100%;flex:1}
+  .toolbar button,.toolbar select,.runbar button{padding:9px;font-size:13px}
+  .toolbar #addVersion{margin-left:0}
+  .inputPanel,.comparison .row{padding:14px}
+  .inputHead .actions{gap:6px}
+  .inputHead button,.inputHead select{padding:8px;font-size:12px}
+  .runbar .actions{width:100%;gap:6px}
+  .runbar button{flex:auto}
+  .filter,.resultFoot button{margin:0}
+  td,th{min-width:105px;padding:12px;font-size:13px}
+  .resultFoot button{width:100%}
+}
+.pickRow{border:none;background:transparent;padding:0;gap:6px}
+.pickRow svg{width:15px;color:var(--muted)}
+.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:850px){.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:1fr}}

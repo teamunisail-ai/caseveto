@@ -1,6 +1,6 @@
 {
   "name": "caseveto",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Turn disagreements between functions into blind, adaptive reviews and executable regression tests.",
   "type": "module",
   "bin": {"caseveto": "./cli.mjs"},

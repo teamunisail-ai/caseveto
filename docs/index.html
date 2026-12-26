@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>CaseVeto · Blind code review</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; base-uri 'none'; form-action 'none'">
+<title>CaseVeto · Compare functions</title>
 <style>:root{--ink:#181d30;--muted:#626c80;--line:#dee2ec;--blue:#414bf1;--sub:#f4f5ff;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f6f7fb;color:var(--ink)}
@@ -118,6 +118,79 @@ dialog .entry.done{background:#f2faf7}
   .call{margin:15px 0 4px}
 }
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* JavaScript playground */
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:25px 0 0;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--muted);padding:10px 16px}
+.tabs button[aria-pressed=true]{color:var(--blue);border-color:var(--blue)}
+#lab .intro{padding:16px 0 22px}
+#reviewPane .intro{padding-top:26px}
+.toolbar,.runbar,.editorHead,.editorHead label{display:flex;gap:10px;align-items:center}
+.toolbar,.runbar,.inputHead,.inputHead .actions,.comparison .row{flex-wrap:wrap}
+.toolbar{margin-bottom:16px}
+.toolbar label{font-weight:600;color:var(--muted)}
+.toolbar select,.toolbar button{padding:9px 13px}
+.toolbar #addVersion{margin-left:auto}
+.editors{display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.editor{min-width:0;background:#171c30;color:#f6f7ff;border-radius:14px;overflow:hidden}
+.editorHead{justify-content:space-between;padding:11px 17px;border-bottom:1px solid #313955;min-height:52px}
+.editorHead label{font-weight:600;font-size:14px}
+.editorHead span{display:grid;place-items:center;font:600 13px var(--mono);border-radius:6px;background:#3b4174;color:#daddff;width:26px;height:26px}
+.editor:nth-child(even) .editorHead span{color:#a6f3d7;background:#214f4d}
+.editorHead small{font:12px var(--mono);color:#b0b8d2}
+.remove{border:none;background:transparent;color:#b0b8d2;padding:4px}
+.editor textarea,#inputs{display:block;resize:vertical;width:100%;font:15px/1.6 var(--mono);tab-size:2}
+.editor textarea{border:0;color:#d4e8ff;background:transparent;padding:15px 18px;min-height:128px;border-radius:0}
+.editor textarea:focus{outline:2px solid #999dff;outline-offset:-3px}
+.editor textarea::placeholder{color:#8993b4}
+.inputPanel{padding:19px 22px}
+.inputHead button,.inputHead select{font-size:13px;padding:8px 10px}
+#inputHint{display:block;color:var(--muted);font-size:14px;margin:4px 0 10px}
+#inputs{background:#f9faff;min-height:95px}
+.runbar{margin-top:14px;justify-content:space-between}
+.runbar small{color:var(--muted);font-size:13px}
+.runbar .actions{flex-wrap:wrap}
+#runNotice:not(:empty){margin-top:10px;font-size:14px}
+.comparison{margin-top:18px;scroll-margin:20px 0}
+.comparison .row{justify-content:flex-start;padding:18px 22px}
+#summary{color:#545ec8;font-size:14px;font-weight:600;background:#eeefff;border-radius:7px;padding:4px 9px}
+.filter{margin-left:auto;display:flex;align-items:center;color:var(--muted);font-size:14px;gap:4px}
+.filter input{accent-color:var(--blue)}
+#table{overflow:auto;max-height:390px;border-block:1px solid var(--line)}
+#table p{padding:16px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+td,th{padding:13px 21px;vertical-align:top;min-width:120px;max-width:400px}
+td+td,th+th{border-left:1px solid #e6e9f2}
+th{background:#f6f7fb;color:#57617b;position:sticky;top:0;font-size:13px}
+td{border-top:1px solid #e6e9f2}
+.different{background:#fffbf5}
+td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;padding:3px 8px;font-size:12px;font-weight:600}
+.different span{background:#ffe9cf;color:#954705}
+.resultFoot button{margin-left:auto}
+.resultFoot p{font-size:14px}
+@media (max-width:740px){
+  .tabs{margin-top:12px}
+  .editors{grid-template-columns:1fr;gap:10px}
+  .editor textarea{font-size:14px;height:116px;min-height:95px}
+  .toolbar{gap:7px}
+  .toolbar label{display:none}
+  .toolbar select{max-width:100%;flex:1}
+  .toolbar button,.toolbar select,.runbar button{padding:9px;font-size:13px}
+  .toolbar #addVersion{margin-left:0}
+  .inputPanel,.comparison .row{padding:14px}
+  .inputHead .actions{gap:6px}
+  .inputHead button,.inputHead select{padding:8px;font-size:12px}
+  .runbar .actions{width:100%;gap:6px}
+  .runbar button{flex:auto}
+  .filter,.resultFoot button{margin:0}
+  td,th{min-width:105px;padding:12px;font-size:13px}
+  .resultFoot button{width:100%}
+}
+.pickRow{border:none;background:transparent;padding:0;gap:6px}
+.pickRow svg{width:15px;color:var(--muted)}
+.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:850px){.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -140,6 +213,55 @@ dialog .entry.done{background:#f2faf7}
 <button id="loadBtn"><svg><use href="#open"/></svg>Load matrix</button></div>
 </nav></header>
 <main>
+  <div class="tabs" aria-label="Workspace">
+    <button id="labTab" aria-pressed="true">Playground</button>
+    <button id="reviewTab" aria-pressed="false">Blind review</button>
+  </div>
+  <section id="lab" aria-label="JavaScript playground">
+    <div class="intro">
+      <h1>Compare your code</h1>
+      <p>Paste two JavaScript functions, change the inputs and see where the results differ.</p>
+    </div>
+    <div class="toolbar">
+      <label for="preset">Example</label>
+      <select id="preset"></select>
+      <button id="blank">Start blank</button>
+      <button id="addVersion">＋ Add version</button>
+    </div>
+    <div class="editors" id="editors"></div>
+    <div class="panel inputPanel">
+      <div class="row inputHead">
+        <h2>Test inputs</h2>
+        <div class="actions">
+          <select aria-label="Argument mode" id="mode">
+            <option value="one">One value per line</option>
+            <option value="many">Multiple arguments</option>
+          </select>
+          <button id="edge">＋ Add edge cases</button>
+        </div>
+      </div>
+      <label id="inputHint" for="inputs"></label>
+      <textarea id="inputs" rows="4" spellcheck="false" placeholder="[10, 2, 1]"></textarea>
+      <div class="runbar">
+        <small>Only run code you trust. Each version gets 3 seconds.</small>
+        <div class="actions">
+          <button id="blind">Review blindly</button>
+          <button id="run" class="primary"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M5 3l11 7-11 7z"/></svg>Run comparison</button>
+          <button id="stop" hidden>Stop</button>
+        </div>
+      </div>
+      <div id="runNotice" role="status" aria-live="polite"></div>
+    </div>
+    <section class="panel comparison" id="comparison" aria-label="Comparison results" hidden>
+      <div class="row">
+        <h2>Results</h2><span id="summary"></span>
+        <label class="filter"><input type="checkbox" id="diffOnly"> Differences only</label>
+      </div>
+      <div id="table"></div>
+      <div class="row resultFoot"><p>Choose the outputs you want to keep as tests.</p><button id="useResults" class="primary">Review outputs <svg><use href="#next"/></svg></button></div>
+    </section>
+  </section>
+  <section id="reviewPane" aria-label="Blind review" hidden>
   <div class="intro">
     <div class="eyebrow"><span></span> Blind review</div>
     <h1 id="title" tabindex="-1">What should this return?</h1>
@@ -161,13 +283,14 @@ dialog .entry.done{background:#f2faf7}
       </section>
     </aside>
   </div>
-  <footer><span><i></i>Offline · No code runs from the matrix</span><span>CaseVeto &nbsp; / &nbsp; v0.1.0</span></footer>
+  </section>
+  <footer><span><i></i>Runs locally · No account needed</span><span>CaseVeto &nbsp; / &nbsp; v0.2.0</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="row"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg><use href="#x"/></svg></button></div>
   <div id="body"></div>
 </dialog>
-<script id="matrix" type="application/json">{"name":"slugify","names":["kebab-unicode","kebab-fold","snake-unicode","snake-fold","preserve-case-unicode","preserve-case-fold"],"rows":[{"args":["Hello World"],"outputs":["hello-world","hello-world","hello_world","hello_world","Hello-World","Hello-World"]},{"args":["café"],"outputs":["café","cafe","café","cafe","café","cafe"]},{"args":["Hello"],"outputs":["hello","hello","hello","hello","Hello","Hello"]},{"args":["two words"],"outputs":["two-words","two-words","two_words","two_words","two-words","two-words"]},{"args":["  clean  "],"outputs":["clean","clean","clean","clean","clean","clean"]},{"args":[""],"outputs":["","","","","",""]},{"args":["x--y"],"outputs":["x-y","x-y","x_y","x_y","x-y","x-y"]},{"args":["naïve"],"outputs":["naïve","naive","naïve","naive","naïve","naive"]}]}</script>
+<script id="matrix" type="application/json">{"name":"slugify","names":["kebab-unicode","kebab-fold","snake-unicode","snake-fold","preserve-case-unicode","preserve-case-fold"],"rows":[{"args":["Hello World"],"outputs":["hello-world","hello-world","hello_world","hello_world","Hello-World","Hello-World"]},{"args":["café"],"outputs":["café","cafe","café","cafe","café","cafe"]},{"args":["Hello"],"outputs":["hello","hello","hello","hello","Hello","Hello"]},{"args":["two words"],"outputs":["two-words","two-words","two_words","two_words","two-words","two-words"]},{"args":["  clean  "],"outputs":["clean","clean","clean","clean","clean","clean"]},{"args":[""],"outputs":["","","","","",""]},{"args":["x--y"],"outputs":["x-y","x-y","x_y","x_y","x-y","x-y"]},{"args":["naïve"],"outputs":["naïve","naive","naïve","naive","naïve","naive"]}],"playground":true}</script>
 <script type="module">
 // Shared between Node and the standalone reviewer. Only JSON values cross the boundary.
 function canonical(value, depth = 0) {
@@ -205,6 +328,7 @@ function validate(matrix) {
     return {args: row.args, outputs: row.outputs};
   });
   const data = {name, names, rows: clean};
+  if (matrix.playground === true) data.playground = true;
   if (canonical(data).length > 1000000) throw Error('Review exceeds one million characters');
   return data;
 }
@@ -339,11 +463,188 @@ if __name__ == '__main__':
 }
 
 
+// Functions stay in this module. Imported result matrices never supply executable code.
+const presets = [
+  {
+    label: 'Sort numbers', name: 'sortNumbers',
+    values: [[10,2,1],[4,1,3],[-5,-12,0,3],[9,90,11],[],[2,2,1]],
+    versions: [
+      list => [...list].sort(),
+      list => [...list].sort((a, b) => a - b)
+    ]
+  },
+  {
+    label: 'Remove duplicates', name: 'unique',
+    values: [[3,1,3,2],[1,1,2],[],[7,7,7],[2,1,2,1]],
+    versions: [
+      list => [...new Set(list)],
+      list => list.filter(n => list.indexOf(n) === list.lastIndexOf(n)),
+      list => [...new Set(list)].sort((a, b) => a - b)
+    ]
+  },
+  {
+    label: 'Round decimals', name: 'roundNumber',
+    values: [1.9,-1.9,-0.5,0,2.5,3.01],
+    versions: [n => Math.round(n), n => Math.floor(n), n => Math.trunc(n)]
+  },
+  {
+    label: 'Clean text', name: 'cleanText',
+    values: ['  Learn   JavaScript  ', 'CaseVeto', 'a   b', '   ', 'École', 'code'],
+    versions: [
+      text => text.trim(),
+      text => text.trim().replace(/\s+/g, ' '),
+      text => text.trim().replace(/\s+/g, ' ').toLowerCase()
+    ]
+  },
+  {
+    label: 'Default values', name: 'fallback', many:true,
+    values: [[0,7],[false,true],['','test'],[null,'default'],['ok','fallback']],
+    versions: [(value, other) => value || other, (value, other) => value ?? other,
+      (value, other) => value == null || value === '' ? other : value]
+  },
+  {
+    label: 'Check palindromes', name: 'isPalindrome',
+    values: ['Racecar','level','Was it a cat I saw','coding',''],
+    versions: [
+      text => text === [...text].reverse().join(''),
+      text => {
+        const s = text.toLowerCase().replace(/\s/g, '');
+        return s === [...s].reverse().join('');
+      }
+    ]
+  }
+];
+
+function parseCases(text, many) {
+  const inputs = [], seen = new Set();
+  if (text.length > 60000) throw Error('Use at most 60,000 characters for inputs.');
+  for (const [i, raw] of text.split('\n').entries()) {
+    const line = raw.trim();
+    if (!line) continue;
+    const prefix = 'Line ' + (i + 1) + ' · ';
+    let value;
+    try { value = JSON.parse(line); }
+    catch { throw Error(prefix + 'Use JSON such as 42, [3,1,2] or "some text".'); }
+    if (many && !Array.isArray(value)) throw Error(prefix + 'Use [arg1, arg2] for multiple arguments.');
+    const args = many ? value : [value];
+    const key = canonical(args);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    inputs.push(args);
+  }
+  if (!inputs.length || inputs.length > 120) throw Error('Enter 1–120 distinct inputs, one per line.');
+  return inputs;
+}
+
+// Vary one argument at a time, preserving the input type and other arguments.
+function edgeCases(inputs) {
+  function variants(v) {
+    if (Array.isArray(v)) {
+      const head = v.slice(0,1);
+      return [[],head,head.concat(head),[...v].reverse(),v.concat(head),
+        ...(v.length && v.every(n => typeof n==='number') ? [[10,2,-1,0],[-1,-12,0]] : [])];
+    }
+    if (typeof v === 'string') return ['', ' ', v.trim(), v.toUpperCase(), '  '+v+'  ', 'café', 'a  b'];
+    if (typeof v === 'number') return [0, -1, 1, -0.5, 0.5, -v, Math.floor(v), Math.ceil(v)];
+    if (typeof v === 'boolean') return [!v];
+    if (v && typeof v === 'object') return [{}, Object.fromEntries(Object.entries(v).slice(1))];
+    return [];
+  }
+  const seen = new Set(inputs.map(x => canonical(x)));
+  const extra = [];
+  for (const base of inputs.slice(0, 4)) {
+    for (let i = 0; i < Math.min(8, base.length); i++) {
+      for (const next of variants(base[i])) {
+        if (extra.length >= 12 || seen.size >= 120) return extra;
+        const row = base.slice();
+        row[i] = next;
+        const key = canonical(row);
+        if (!seen.has(key)) { extra.push(row); seen.add(key); }
+      }
+    }
+  }
+  return extra;
+}
+
+function workerSource(code) {
+  const expr = code.trim().replace(/^export\s+default\s+/, '')
+    .replace(/^(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*/, '').replace(/;+\s*$/, '');
+  if (!expr || expr.length > 24000) throw Error('Use a function of 1–24,000 characters.');
+  // A fresh worker per version keeps the UI responsive. Only run trusted code.
+  return `"use strict";
+${canonical.toString()}
+self.onmessage = async event => {
+  let row = -1;
+  try {
+    const fn = (
+${expr}
+    );
+    if (typeof fn !== 'function') throw Error('Paste a function or arrow function.');
+    const out = [];
+    let size = 0;
+    for (const args of event.data) {
+      row++;
+      const result = canonical(await fn(...args));
+      size += result.length;
+      if (size > 500000) throw Error('Output is too large.');
+      out.push(JSON.parse(result));
+    }
+    self.postMessage({out});
+  } catch (error) {
+    self.postMessage({error:(row < 0 ? '' : 'Input ' + (row + 1) + ' · ') + String(error?.message || error).slice(0,300)});
+  }
+};`;
+}
+
+function execute(code, inputs, signal) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(new Blob([workerSource(code)], {type:'text/javascript'}));
+    let worker, timer, ended = false;
+    function finish(err, values) {
+      if (ended) return;
+      ended = true;
+      clearTimeout(timer);
+      worker?.terminate();
+      URL.revokeObjectURL(url);
+      signal.removeEventListener('abort', cancel);
+      if (err) reject(new Error(err));
+      else resolve(values);
+    }
+    const cancel = () => finish('Stopped.');
+    try {
+      if (signal.aborted) return cancel();
+      worker = new Worker(url);
+      signal.addEventListener('abort', cancel, {once:true});
+      worker.onerror = e => {
+        e.preventDefault();
+        finish(e.message || 'Check your function syntax, or open the downloaded file in Chrome.');
+      };
+      worker.onmessage = ({data}) => {
+        if (data?.error) return finish(String(data.error));
+        if (!Array.isArray(data?.out) || data.out.length !== inputs.length) return finish('Unexpected output.');
+        finish(null, data.out);
+      };
+      timer = setTimeout(() => finish('Stopped after 3 seconds. Check for an infinite loop.'), 3000);
+      worker.postMessage(inputs);
+    } catch (e) { finish(e.message || 'Browser workers unavailable.'); }
+  });
+}
+
+function matrixFromColumns(name, inputs, columns) {
+  return validate({
+    name,
+    names: columns.map((_,i) => 'Version ' + String.fromCharCode(65+i)),
+    rows: inputs.map((args,i) => ({args,outputs:columns.map(c => c[i])}))
+  });
+}
+
+
 const $ = id => document.getElementById(id);
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`;
 const escape = s => String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const renderValue = v => escape(canonical(v));
-let review = createReview(JSON.parse($('matrix').textContent));
+const original = JSON.parse($('matrix').textContent);
+let review = createReview(original);
 let answers = [], undoStack = [], manual = -1;
 const dialog = $('modal');
 
@@ -488,11 +789,14 @@ function browse() {
     }).join(''));
   document.querySelectorAll('[data-row]').forEach((b,i) => b.onclick = () => { manual = i; dialog.close(); render(true); });
 }
-$('helpBtn').onclick = () => popup('How it works', `<p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
+$('helpBtn').onclick = () => { popup('How it works', `<p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
+<p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
 <p><b>2. Follow the split.</b> Each branch represents one possible answer. Numbers count candidates. Green dots mark groups that cannot be split further. The diagram previews two levels. The question bound assumes automatic review without edits.</p>
 <p><b>3. Challenge a match.</b> Open All inputs to review extra cases. If no candidate fits, the smallest conflict shows which expectations rule them out together.</p>
 <p><b>4. Export tests.</b> Use a default export in solution.mjs or a solve function in solution.py. Save your tests before closing the tab. Reviews live in memory.</p>
-<p>To review your own functions, run the repository CLI on a trusted local module.</p><code>node cli.mjs pack examples/slug.mjs review.html</code>`);
+<p>To compare a Python module, run the CLI on your computer and open the resulting matrix here.</p><code>node cli.mjs matrix examples/rounding.py matrix.json</code><button id="original">Review original matrix · ${escape(original.name)}</button>`);
+  $('original').onclick = () => startReview(original);
+};
 $('loadBtn').onclick = () => {
   popup('Load a matrix', `<p>Upload or paste a JSON table of observed results. Each row has one output per candidate, in order. Loading replaces the current review.</p>
     <input type="file" id="upload" aria-label="Choose JSON matrix" accept=".json,application/json">
@@ -514,9 +818,9 @@ $('loadBtn').onclick = () => {
   $('apply').onclick = () => {
     try {
       const next = createReview(JSON.parse($('raw').value));
-      review = next;
+      review = next; reviewOrigin = null;
       answers = []; manual = -1; undoStack = [];
-      dialog.close(); render(true);
+      dialog.close(); showPane(false); render(true);
     } catch (err) { $('error').textContent = err.message; }
   };
 };
@@ -532,10 +836,210 @@ $('download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 document.addEventListener('keydown', e => {
-  if (dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if (!$('lab').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
   if (/^[a-l]$/i.test(e.key)) document.querySelectorAll('[data-choice]')[e.key.toUpperCase().charCodeAt(0)-65]?.click();
 });
 render();
+
+// Playground state is separate from the last review, so switching tabs never runs code.
+let comparison = null, running = null, editorCount = 0;
+let currentName = 'compare', changed = false, reviewOrigin = null;
+const startedInLab = review.data.playground === true;
+function showPane(lab) {
+  $('lab').hidden = !lab;
+  $('reviewPane').hidden = lab;
+  $('labTab').setAttribute('aria-pressed', String(lab));
+  $('reviewTab').setAttribute('aria-pressed', String(!lab));
+}
+$('labTab').onclick = () => showPane(true);
+$('reviewTab').onclick = () => {
+  if (comparison && !answers.length && (reviewOrigin || startedInLab && review.data.playground)) {
+    startReview(comparison);
+  } else showPane(false);
+};
+
+function notice(text, error = false) {
+  $('runNotice').textContent = text;
+  $('runNotice').className = error ? 'error' : '';
+}
+function invalidate() {
+  comparison = null;
+  $('comparison').hidden = true;
+  changed = true;
+  notice('Inputs or code changed. Run again to compare.');
+}
+function editorValues() {
+  return Array.from({length:editorCount}, (_,i) => $('code'+i).value);
+}
+function editors(values) {
+  editorCount = values.length;
+  $('editors').innerHTML = values.map((_,i) => `<div class="editor">
+    <div class="editorHead"><label for="code${i}"><span>${String.fromCharCode(65+i)}</span> Version ${String.fromCharCode(65+i)}</label>
+    ${values.length > 2 ? `<button class="remove" id="drop${i}" aria-label="Remove version ${String.fromCharCode(65+i)}">${icon('x')}</button>` : '<small>JavaScript</small>'}</div>
+    <textarea id="code${i}" rows="5" spellcheck="false" autocapitalize="off" placeholder="x => x * 2"></textarea></div>`).join('');
+  values.forEach((code,i) => {
+    const field = $('code'+i);
+    field.value = code;
+    field.oninput = () => { currentName = 'compare'; invalidate(); };
+    if (values.length > 2) $('drop'+i).onclick = () => {
+      editors(editorValues().filter((_,j) => j !== i));
+      invalidate();
+    };
+  });
+  $('addVersion').disabled = editorCount >= 4;
+}
+$('addVersion').onclick = () => {
+  if (editorCount >= 4) return;
+  editors([...editorValues(),'']);
+  invalidate();
+  $('code'+(editorCount-1)).focus();
+};
+function inputHint() {
+  $('inputHint').textContent = $('mode').value === 'many'
+    ? 'One argument list per line. For add(2, 3), enter [2, 3].'
+    : 'One JSON value per line. Try [5, 12, 3], 42 or "some text".';
+}
+$('mode').onchange = () => { inputHint(); invalidate(); };
+$('inputs').oninput = invalidate;
+$('edge').onclick = () => {
+  try {
+    const many = $('mode').value === 'many';
+    const inputs = parseCases($('inputs').value,many);
+    const extra = edgeCases(inputs);
+    if (!extra.length) return notice('No new edge cases for these inputs. Try another example.');
+    const next = [...inputs,...extra].map(a => JSON.stringify(many ? a : a[0])).join('\n');
+    if (next.length > 60000) throw Error('The added cases would exceed 60,000 characters.');
+    $('inputs').value = next;
+    invalidate();
+    notice('Added ' + extra.length + ' edge cases. Run again to test them.');
+  } catch (err) { notice(err.message,true); }
+};
+
+function results(data) {
+  comparison = data;
+  const rows = data.rows.map((row,index) => ({...row, index, diff:new Set(row.outputs.map(v => canonical(v))).size > 1}));
+  const n = rows.filter(r => r.diff).length;
+  $('summary').textContent = n + ' of ' + rows.length + ' inputs differ';
+  const subset = rows.filter(r => !$('diffOnly').checked || r.diff);
+  const header = ['Input',...data.names,'Result'].map(name => '<th scope="col">'+escape(name)+'</th>').join('');
+  const body = subset.map(r => `<tr class="${r.diff?'different':'equal'}"><td><code>${r.args.length ? r.args.map(renderValue).join(', ') : '()'}</code></td>${r.outputs.map(v => '<td><code>'+renderValue(v)+'</code></td>').join('')}<td><button class="pickRow" data-pick="${r.index}" title="Choose expected output for input ${r.index+1}"><span>${r.diff?'Different':'Same'}</span>${icon('next')}</button></td></tr>`).join('');
+  $('table').innerHTML = subset.length ? `<table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table>` : '<p>All versions agree on these inputs. Try adding edge cases.</p>';
+  document.querySelectorAll('[data-pick]').forEach((button,i) => {
+    button.onclick = () => startReview(data, subset[i].index);
+  });
+  $('comparison').hidden = false;
+}
+$('diffOnly').onchange = () => { if (comparison) results(comparison); };
+
+function applyPreset(id) {
+  const preset = presets[id];
+  changed = false;
+  $('preset').value = String(id);
+  $('mode').value = preset?.many ? 'many' : 'one';
+  $('diffOnly').checked = false;
+  currentName = preset?.name || 'compare';
+  inputHint();
+  notice('');
+  if (!preset) {
+    editors(['','']);
+    $('inputs').value = '';
+    comparison = null;
+    $('comparison').hidden = true;
+    $('code0').focus();
+    return;
+  }
+  editors(preset.versions.map(fn => fn.toString()));
+  $('inputs').value = preset.values.map(v => JSON.stringify(v)).join('\n');
+  const inputs = parseCases($('inputs').value,preset.many);
+  // Show an immediate preview using only the bundled functions.
+  const columns = preset.versions.map(fn => inputs.map(args => fn(...JSON.parse(canonical(args)))));
+  results(matrixFromColumns(preset.name,inputs,columns));
+}
+function requestPreset(id) {
+  if (!changed) { activePreset = String(id); return applyPreset(id); }
+  const old = activePreset;
+  $('preset').value = old;
+  popup('Replace your edits?', '<p>Switching examples will replace the functions and inputs in the playground. Your review stays available.</p><button id="replace" class="primary">Replace edits</button><button id="keep">Keep editing</button>');
+  $('replace').onclick = () => { dialog.close(); activePreset = String(id); applyPreset(id); };
+  $('keep').onclick = () => dialog.close();
+}
+let activePreset = '0';
+$('preset').innerHTML = presets.map((p,i) => `<option value="${i}">${escape(p.label)}</option>`).join('')+'<option value="-1">Your own code</option>';
+$('preset').onchange = () => requestPreset(Number($('preset').value));
+$('blank').onclick = () => requestPreset(-1);
+
+function startReview(data, selected = -1) {
+  const activate = () => {
+    if (reviewOrigin !== data) {
+      review = createReview(data);
+      reviewOrigin = data;
+      answers = []; undoStack = []; manual = -1;
+    }
+    manual = selected;
+    dialog.close();
+    showPane(false);
+    render(true);
+    $('reviewTab').scrollIntoView({block:'start'});
+  };
+  if (!answers.length || reviewOrigin === data) return activate();
+  popup('Start a new review?', '<p>Your current test cases will be cleared. Export them first if you want to keep them.</p><button class="primary" id="replace">Start new review</button><button id="keep">Cancel</button>');
+  $('replace').onclick = activate;
+  $('keep').onclick = () => dialog.close();
+}
+$('useResults').onclick = () => { if (comparison) startReview(comparison); };
+
+function busy(on) {
+  for (const id of ['mode','inputs','edge','preset','blank','run','blind','addVersion','loadBtn','reviewTab'])
+    $(id).disabled = on || (id === 'addVersion' && editorCount >= 4);
+  for (let i=0;i<editorCount;i++) {
+    $('code'+i).readOnly = on;
+    if (editorCount > 2) $('drop'+i).disabled = on;
+  }
+  $('stop').hidden = !on;
+}
+async function compare(blind) {
+  if (running) return;
+  const controller = new AbortController();
+  running = controller;
+  busy(true);
+  notice('Comparing versions…');
+  $('comparison').hidden = true;
+  try {
+    const inputs = parseCases($('inputs').value,$('mode').value === 'many');
+    const codes = editorValues();
+    const columns = await Promise.all(codes.map(async (code,i) => {
+      try { return await execute(code,inputs,controller.signal); }
+      catch (err) { throw Error('Version '+String.fromCharCode(65+i)+' · '+err.message); }
+    }));
+    const next = matrixFromColumns(currentName,inputs,columns);
+    const data = reviewOrigin && canonical(reviewOrigin) === canonical(next) ? reviewOrigin : next;
+    notice('');
+    if (blind) {
+      comparison = null;
+      startReview(data);
+    } else {
+      $('diffOnly').checked = false;
+      results(data);
+      $('comparison').scrollIntoView({block:'nearest'});
+    }
+  } catch (err) {
+    notice(controller.signal.aborted ? 'Comparison stopped.' : err.message,true);
+  } finally {
+    controller.abort();
+    running = null;
+    busy(false);
+  }
+}
+$('run').onclick = () => compare(false);
+$('blind').onclick = () => compare(true);
+$('stop').onclick = () => running?.abort();
+applyPreset(0);
+showPane(startedInLab);
+if (startedInLab) {
+  review = createReview(comparison);
+  reviewOrigin = comparison;
+  render();
+}
 
 </script>
 </body>

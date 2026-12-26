@@ -34,6 +34,7 @@ export function validate(matrix) {
     return {args: row.args, outputs: row.outputs};
   });
   const data = {name, names, rows: clean};
+  if (matrix.playground === true) data.playground = true;
   if (canonical(data).length > 1000000) throw Error('Review exceeds one million characters');
   return data;
 }

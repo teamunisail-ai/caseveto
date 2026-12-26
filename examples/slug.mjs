@@ -12,6 +12,7 @@ for (const [style, separator, lower] of [
   }
 }
 export default {
+  playground: true,
   name: 'slugify',
   inputs: [['Hello World'], ['café'], ['Hello'], ['two words'], ['  clean  '], [''], ['x--y'], ['naïve']],
   candidates

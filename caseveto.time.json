@@ -1,0 +1,22 @@
+{
+  "target": "src/core.mjs",
+  "adapter": "src/decision-adapter.mjs",
+  "features": [
+    {
+      "name": "Choose expected outputs",
+      "initial": {"answers":[]},
+      "actions": [0,1],
+      "journeys": [{"name":"Select two answers","steps":[1,0]}],
+      "depth": 8,
+      "limit": 500
+    },
+    {
+      "name": "Undo and reset",
+      "initial": {"answers":[]},
+      "actions": [0,1,"undo","reset"],
+      "journeys": [{"name":"Revise a decision","steps":[0,1,"undo",0,"reset",1]}],
+      "depth": 8,
+      "limit": 1500
+    }
+  ]
+}

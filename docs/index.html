@@ -191,6 +191,66 @@ td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;
 .pickRow svg{width:15px;color:var(--muted)}
 .editors:has(>.editor:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:850px){.editors:has(>.editor:nth-child(3):last-child){grid-template-columns:1fr}}
+
+/* Time Machine */
+#timePane .intro{padding:30px 0 23px}
+#timePane .intro h1{margin:8px 0}
+.timeSettings,.tracePanel,.diagnose,.timeExport{padding:20px 22px}
+.timeSettings .toolbar{margin:0}
+#runTime,#locate,#shortPath{margin-left:auto}
+#timeEdit{margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+#timeEdit summary{cursor:pointer;font-weight:600;color:var(--blue);font-size:14px}
+#timeEdit p{margin:12px 0;font-size:14px}
+#timeEdit .editor textarea{font-size:13px}
+.timeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.timeGrid label{font-weight:600;font-size:14px}
+.timeGrid textarea{margin-top:6px;display:block;width:100%;font:14px/1.55 var(--mono)}
+#timeNotice:not(:empty){margin-top:12px}
+#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{display:flex;align-items:baseline;gap:10px;padding:14px 20px;border-radius:14px}
+.metric b{font-size:26px;letter-spacing:-1px}
+.metric.warn b{color:#b1481e}
+.metric small{white-space:nowrap;font-size:14px}
+#impact{display:grid;gap:16px;margin-top:16px}
+#caseSelect{max-width:100%;margin-left:10px}
+#traceInfo{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:14px;color:#48516b}
+#traceInfo strong{color:var(--ink)}
+#traceInfo code{color:#3842cf;overflow-wrap:anywhere}
+.steps{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.steps button{font-size:13px;padding:8px 12px;overflow-wrap:anywhere}
+.steps button.split{border-color:#eeae81;background:#fff2e6;color:#9d4113}
+.steps button[aria-pressed=true]{background:#414bf1;color:#fff;border-color:#414bf1}
+.steps button.split[aria-pressed=true]{background:#b24918;color:white;border-color:#b24918}
+.snapshot{border-radius:12px;padding:15px 18px;background:#141b30;color:#aaeecd}
+.snapshot b{font:600 12px var(--mono);color:#c3cceb;letter-spacing:1px;text-transform:uppercase}
+.snapshot pre{font:14px/1.5 var(--mono);margin:8px 0 0;max-height:250px;overflow:auto}
+.snapshot.altered{color:#ffbf93}
+.playbar{margin-top:14px}
+.playbar button{padding:7px 14px}
+#correction .timeGrid,.timeExport .toolbar{margin:14px 0}
+.timeExport p{margin-top:8px}
+#timePane .toolbar h2{margin-right:5px}
+@media(max-width:960px){
+  .metric{flex-direction:column;gap:0;padding:10px 15px}
+  #runTime,#locate,#shortPath,#caseSelect{margin-left:0}
+}
+@media(max-width:680px){
+  .tabs{gap:0;justify-content:space-between}
+  .tabs button{font-size:13px;padding:10px 3px}
+  #metrics{grid-template-columns:1fr 1fr;gap:8px}
+  .metric b{font-size:21px}
+  .metric small{font-size:13px}
+  .timeSettings,.tracePanel,.diagnose,.timeExport{padding:14px}
+  .timeGrid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .timeSettings .toolbar>*{width:100%}
+  .timeSettings .toolbar{gap:8px}
+  .snapshot pre{font-size:13px}
+  #impact{grid-template-columns:minmax(0,1fr)}
+  .steps button{padding:6px 9px}
+}
+.fileBar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:13px}
+.fileBar button,.fileBar select{font-size:13px;padding:7px 11px}
+.fileBar small{font-size:13px}
 </style>
 </head>
 <body>
@@ -214,9 +274,82 @@ td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;
 </nav></header>
 <main>
   <div class="tabs" aria-label="Workspace">
+    <button id="timeTab" aria-pressed="false">Time Machine</button>
     <button id="labTab" aria-pressed="true">Playground</button>
     <button id="reviewTab" aria-pressed="false">Blind review</button>
   </div>
+  <section id="timePane" aria-label="Time Machine" hidden>
+    <div class="intro">
+      <div class="eyebrow"><span></span> Time Machine</div>
+      <h1>What changed for users?</h1>
+      <p>Replay the same actions on two versions. Inspect the first difference and test a possible fix.</p>
+    </div>
+    <div class="panel timeSettings">
+      <div class="toolbar">
+        <label for="journeyPreset">Scenario</label>
+        <select id="journeyPreset">
+          <option value="0">UniSail · Saved universities</option>
+          <option value="1">Cart · Item count</option>
+          <option value="2">Editor · Undo</option>
+          <option value="3">Custom JavaScript</option>
+        </select>
+        <select aria-label="Journey limit" id="journeyLimit">
+          <option value="1">My sequence only</option>
+          <option value="100">Up to 100 journeys</option>
+          <option value="500" selected>Up to 500 journeys</option>
+          <option value="2000">Up to 2,000 journeys</option>
+        </select>
+        <button id="runTime" class="primary">Run comparison <svg><use href="#next"/></svg></button>
+        <button id="stopTime" hidden>Stop</button>
+      </div>
+      <div class="fileBar"><button id="openImpact">Open a saved report</button>
+        <input type="file" id="impactFile" aria-label="Choose a journey report" accept=".json,application/json" hidden>
+        <select id="featureSelect" aria-label="Reported feature" hidden></select>
+        <small id="readOnlyHint">Load report.json from GitHub Actions to replay a pull request.</small>
+      </div>
+      <details id="timeEdit">
+        <summary>Edit functions and actions</summary>
+        <p>Each JavaScript function takes <code>(state, action)</code> and returns the next JSON state. Only run trusted functions.</p>
+        <div class="editors">
+          <div class="editor"><div class="editorHead"><label for="oldStep">Before</label><small>JavaScript</small></div>
+          <textarea id="oldStep" spellcheck="false" rows="8"></textarea></div>
+          <div class="editor"><div class="editorHead"><label for="newStep">After</label><small>JavaScript</small></div>
+          <textarea id="newStep" spellcheck="false" rows="8"></textarea></div>
+        </div>
+        <div class="timeGrid">
+          <label>Initial state · JSON<textarea id="initialState" spellcheck="false" rows="4"></textarea></label>
+          <label>Your sequence · JSON array<textarea id="sequence" spellcheck="false" rows="4"></textarea></label>
+        </div>
+        <p>We run this sequence first, then try combinations of its actions up to 8 steps long. Each journey starts from the same initial state.</p>
+      </details>
+      <div id="timeNotice" role="status"></div>
+    </div>
+    <section id="impact" hidden aria-label="Impact report">
+      <div id="metrics"></div>
+      <small id="timeCost"></small>
+      <div class="panel tracePanel">
+        <div class="toolbar"><h2>Journey replay</h2><select id="caseSelect" aria-label="Select a journey"></select><button id="shortPath">Shortest change</button></div>
+        <div id="traceInfo"></div>
+        <div class="steps" id="timeSteps" aria-label="Steps"></div>
+        <div id="states" class="timeGrid"></div>
+        <div class="row playbar"><button id="prevStep">← Back</button><button id="replay">Replay</button><button id="nextStep">Next →</button></div>
+      </div>
+      <div class="panel diagnose" id="fixPanel">
+        <div class="toolbar"><h2>Check a fix</h2><button id="locate">Test changed lines</button></div>
+        <p id="diagnosis">Try reversing one edit at a time and rerun the journeys. Your code stays untouched.</p>
+        <div id="correction"></div>
+      </div>
+      <div class="panel timeExport" id="timeExport">
+        <h2>Keep this journey as a test</h2>
+        <p>Choose which version defines the expected behavior. Run the exported Node test beside your default export in <code>solution.mjs</code>.</p>
+        <div class="toolbar">
+          <select id="expectedSide" aria-label="Expected behavior"><option value="before">Keep before</option><option value="after">Keep after</option></select>
+          <button id="saveJourney" class="primary">Export test</button>
+          <button id="saveReport">Download JSON report</button>
+        </div>
+      </div>
+    </section>
+  </section>
   <section id="lab" aria-label="JavaScript playground">
     <div class="intro">
       <h1>Compare your code</h1>
@@ -284,7 +417,7 @@ td span{display:inline-block;background:#def7ed;color:#136044;border-radius:6px;
     </aside>
   </div>
   </section>
-  <footer><span><i></i>Runs locally · No account needed</span><span>CaseVeto &nbsp; / &nbsp; v0.2.0</span></footer>
+  <footer><span><i></i>Runs locally · No account needed</span><span>CaseVeto &nbsp; / &nbsp; v0.3.0</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle">
   <div class="row"><h2 id="modalTitle"></h2><button id="close" class="plain" aria-label="Close"><svg><use href="#x"/></svg></button></div>
@@ -566,10 +699,15 @@ function edgeCases(inputs) {
   return extra;
 }
 
-function workerSource(code) {
+function expression(code) {
   const expr = code.trim().replace(/^export\s+default\s+/, '')
     .replace(/^(?:const|let|var)\s+[A-Za-z_$][\w$]*\s*=\s*/, '').replace(/;+\s*$/, '');
   if (!expr || expr.length > 24000) throw Error('Use a function of 1–24,000 characters.');
+  return expr;
+}
+
+function workerSource(code, limit = 500000) {
+  const expr = expression(code);
   // A fresh worker per version keeps the UI responsive. Only run trusted code.
   return `"use strict";
 ${canonical.toString()}
@@ -586,7 +724,7 @@ ${expr}
       row++;
       const result = canonical(await fn(...args));
       size += result.length;
-      if (size > 500000) throw Error('Output is too large.');
+      if (size > ${limit}) throw Error('Output is too large.');
       out.push(JSON.parse(result));
     }
     self.postMessage({out});
@@ -596,9 +734,9 @@ ${expr}
 };`;
 }
 
-function execute(code, inputs, signal) {
+function execute(code, inputs, signal, limit = 500000) {
   return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(new Blob([workerSource(code)], {type:'text/javascript'}));
+    const url = URL.createObjectURL(new Blob([workerSource(code,limit)], {type:'text/javascript'}));
     let worker, timer, ended = false;
     function finish(err, values) {
       if (ended) return;
@@ -636,6 +774,204 @@ function matrixFromColumns(name, inputs, columns) {
     names: columns.map((_,i) => 'Version ' + String.fromCharCode(65+i)),
     rows: inputs.map((args,i) => ({args,outputs:columns.map(c => c[i])}))
   });
+}
+
+
+// Include the author's journeys first, then enumerate shorter sequences before
+// longer ones. A cap may truncate the last level. State resets per journey.
+function buildPlan(spec) {
+  const {initial, actions, journeys = [], limit = 500, depth = 6} = spec;
+  if (!Array.isArray(actions) || actions.length < 1 || actions.length > 24)
+    throw Error('Supply 1–24 available actions.');
+  if (!Number.isInteger(limit) || limit < 1 || limit > 2000 ||
+      !Number.isInteger(depth) || depth < 1 || depth > 12)
+    throw Error('Choose 1–2,000 journeys and a generated depth of 1–12.');
+  if (!Array.isArray(journeys) || journeys.length > limit) throw Error('Too many named journeys.');
+  if (canonical(initial).length > 10000 || canonical(actions).length > 32000)
+    throw Error('Reduce the starting state or action list.');
+  const paths = [], seen = new Set();
+  let size = 0;
+  function add(name, steps) {
+    if (typeof name !== 'string' || !name.trim() || name.length > 96 ||
+        !Array.isArray(steps) || !steps.length || steps.length > 30)
+      throw Error('Each named journey needs a name and 1–30 actions.');
+    const key = canonical(steps);
+    if (seen.has(key)) return;
+    seen.add(key);
+    size += key.length;
+    if (size > 2000000) throw Error('Journey data exceeds 2 million characters. Lower the limit.');
+    paths.push({name, steps:JSON.parse(key)});
+  }
+  for (const j of journeys) add(j.name, j.steps);
+  const pool = [...new Set(actions.map(x => canonical(x)))].map(s => JSON.parse(s));
+  for (let n = 1; n <= depth && paths.length < limit; n++) {
+    for (let i = 0; i < pool.length ** n && paths.length < limit; i++) {
+      let remainder = i;
+      const steps = Array(n);
+      for (let p = n-1; p >= 0; p--) {
+        steps[p] = pool[remainder % pool.length];
+        remainder = Math.floor(remainder / pool.length);
+      }
+      add('Generated ' + (paths.length + 1), steps);
+    }
+  }
+  return {initial:JSON.parse(canonical(initial)), paths};
+}
+
+// Self-contained so the HTML runner and the CLI execute the same transition loop.
+// Snapshots are independent even when a function mutates and returns its input.
+async function walk(step, plan) {
+  if (typeof step !== 'function') throw Error('Expected a function of (state, action).');
+  const traces = [];
+  const initial = canonical(plan.initial);
+  let chars = 0, calls = 0, elapsed = 0;
+  for (const path of plan.paths) {
+    let state = JSON.parse(initial);
+    const frames = [];
+    for (const item of path.steps) {
+      const action = JSON.parse(canonical(item));
+      let frame;
+      calls++;
+      try {
+        const start = performance.now();
+        try { state = await step(state, action); }
+        finally { elapsed += performance.now() - start; }
+        const snapshot = canonical(state);
+        frame = {state:JSON.parse(snapshot)};
+        state = JSON.parse(snapshot);
+        chars += snapshot.length;
+      } catch (e) {
+        frame = {error:String(e?.message ?? e).slice(0,240) || 'Exception'};
+        chars += frame.error.length;
+      }
+      if (chars > 4500000) throw Error('State history too large. Reduce the number of journeys.');
+      frames.push(frame);
+      if ('error' in frame) break;
+    }
+    traces.push(frames);
+  }
+  return {traces, calls, elapsed};
+}
+
+function firstField(a, b, path = '$') {
+  if (canonical(a) === canonical(b)) return null;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object' ||
+      Array.isArray(a) !== Array.isArray(b)) return path;
+  for (const key of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const child = path + (Array.isArray(a) ? '[' + key + ']' :
+      /^[A-Za-z_]\w*$/.test(key) ? '.' + key : '[' + JSON.stringify(key) + ']');
+    if (!Object.hasOwn(a,key) || !Object.hasOwn(b,key)) return child;
+    const diff = firstField(a[key],b[key],child);
+    if (diff) return diff;
+  }
+  return path;
+}
+
+function impact(plan, oldRun, newRun) {
+  const cases = plan.paths.map(({name,steps},i) => {
+    const before = oldRun.traces[i], after = newRun.traces[i];
+    let first = -1, field = null;
+    for (let j = 0; j < Math.min(before.length,after.length); j++) {
+      if (canonical(before[j]) === canonical(after[j])) continue;
+      first = j;
+      field = 'error' in before[j] || 'error' in after[j] ? 'exception' :
+        firstField(before[j].state, after[j].state);
+      break;
+    }
+    const oldError = 'error' in before.at(-1), newError = 'error' in after.at(-1);
+    const status = newError && !oldError ? 'New error' : oldError && !newError ? 'Error cleared' :
+      first >= 0 ? 'Changed' : oldError ? 'Shared error' : 'Same';
+    return {name,steps,before,after,first,field,status};
+  });
+  const changed = cases.filter(c => c.first >= 0);
+  const shortest = changed.reduce((a,c) => !a || c.first < a.first || (c.first === a.first && c.steps.length < a.steps.length) ? c : a, null);
+  const timing = ({elapsed,calls}) => ({calls, milliseconds:Number(elapsed.toFixed(3))});
+  return {
+    total:cases.length, changed:changed.length,
+    newErrors:cases.filter(c => c.status === 'New error').length,
+    sharedErrors:cases.filter(c => c.status === 'Shared error').length,
+    timing:{before:timing(oldRun),after:timing(newRun)},
+    shortest:shortest ? cases.indexOf(shortest) : -1, initial:plan.initial, cases
+  };
+}
+
+// Longest common subsequence of lines, then one candidate rollback per edit.
+// Only isolated edits are tested. No files in the developer's checkout change.
+function edits(before, after) {
+  const a = before.split('\n'), b = after.split('\n');
+  if (a.length > 600 || b.length > 600) return [];
+  const lengths = Array.from({length:a.length+1}, () => new Uint16Array(b.length+1));
+  for (let i=a.length-1; i>=0; i--)
+    for (let j=b.length-1; j>=0; j--)
+      lengths[i][j] = a[i] === b[j] ? 1 + lengths[i+1][j+1] : Math.max(lengths[i+1][j],lengths[i][j+1]);
+  const result = [];
+  let i = 0, j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { i++; j++; continue; }
+    const x = i, y = j;
+    while ((i < a.length || j < b.length) && a[i] !== b[j]) {
+      if (j === b.length || (i < a.length && lengths[i+1][j] >= lengths[i][j+1])) i++;
+      else j++;
+    }
+    const restore = a.slice(x,i);
+    result.push({
+      line:y+1, removed:b.slice(y,j).join('\n'), restore:restore.join('\n'),
+      candidate:[...b.slice(0,y),...restore,...b.slice(j)].join('\n')
+    });
+  }
+  return result;
+}
+
+async function diagnose(before, after, report, measure, signal) {
+  const changes = edits(before,after);
+  const trials = [];
+  let best = null;
+  for (const {candidate,...edit} of changes.slice(0,5)) {
+    if (signal?.aborted) throw Error('Stopped.');
+    try {
+      const run = await measure(candidate);
+      if (signal?.aborted) throw Error('Stopped.');
+      const restored = run.cases.filter((c,i) => c.first < 0 && report.cases[i].first >= 0).length;
+      const introduced = run.cases.filter((c,i) => c.first >= 0 && report.cases[i].first < 0).length;
+      const trial = {...edit, restored, introduced, remaining:run.changed, fullRevert:candidate===before};
+      trials.push(trial);
+      if (!introduced && restored && run.newErrors <= report.newErrors &&
+          (!best || best.remaining > run.changed)) best = {...trial,candidate};
+      if (best?.remaining === 0) break;
+    } catch (e) {
+      if (signal?.aborted) throw Error('Stopped.');
+      trials.push({...edit,error:String(e.message).slice(0,240)});
+    }
+  }
+  return {edits:changes.length,trials,best};
+}
+
+// Generate a portable Node test for an explicit path. Each step is checked, so
+// even a transient difference that disappears at the end is reproducible.
+function journeyTest(report, index, side='before', target='solution.mjs', adapter=null) {
+  const item = report.cases[index];
+  if (!item || !['before','after'].includes(side)) throw Error('Choose a journey and an expected version.');
+  const spec = {initial:report.initial, paths:[{name:item.name,steps:item.steps}]};
+  const packed = value => JSON.stringify(canonical(value));
+  return `// Run from the project root with node --test. Check every recorded step.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const load = file => import(pathToFileURL(resolve(file)).href);
+const target = await load(${JSON.stringify(target)});
+const step = ${adapter ? `(await load(${JSON.stringify(adapter)})).default(target)` : 'target.default'};
+
+${canonical.toString()}
+${walk.toString()}
+
+const plan = JSON.parse(${packed(spec)});
+const expected = JSON.parse(${packed(item[side])});
+test(plan.paths[0].name, async () => {
+  const actual = (await walk(step, plan)).traces[0];
+  assert.deepStrictEqual(actual, expected);
+});
+`;
 }
 
 
@@ -789,7 +1125,7 @@ function browse() {
     }).join(''));
   document.querySelectorAll('[data-row]').forEach((b,i) => b.onclick = () => { manual = i; dialog.close(); render(true); });
 }
-$('helpBtn').onclick = () => { popup('How it works', `<p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
+$('helpBtn').onclick = () => { popup('How it works', `<p><b>Time Machine.</b> Compare two functions that take a state and an action. Run the same sequences through both versions. Use the timeline to inspect the first changed step, test a rollback or download a regression test. Differences may be intentional.</p><p><b>Playground.</b> Paste JavaScript functions in the editors and add JSON inputs. Run comparison shows all outputs. Review blindly hides version names while you decide. Use the Python CLI adapter with Load matrix for Python functions.</p>
 <p><b>1. Pick behavior.</b> Every option is an observed result for the displayed input. Press A, B or C, click an output, or enter your own. Implementation names stay hidden in the questions. The matrix itself includes names.</p>
 <p><b>2. Follow the split.</b> Each branch represents one possible answer. Numbers count candidates. Green dots mark groups that cannot be split further. The diagram previews two levels. The question bound assumes automatic review without edits.</p>
 <p><b>3. Challenge a match.</b> Open All inputs to review extra cases. If no candidate fits, the smallest conflict shows which expectations rule them out together.</p>
@@ -836,7 +1172,7 @@ $('download').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 };
 document.addEventListener('keydown', e => {
-  if (!$('lab').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
+  if ($('reviewPane').hidden || dialog.open || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'SELECT') return;
   if (/^[a-l]$/i.test(e.key)) document.querySelectorAll('[data-choice]')[e.key.toUpperCase().charCodeAt(0)-65]?.click();
 });
 render();
@@ -846,6 +1182,8 @@ let comparison = null, running = null, editorCount = 0;
 let currentName = 'compare', changed = false, reviewOrigin = null;
 const startedInLab = review.data.playground === true;
 function showPane(lab) {
+  $('timePane').hidden = true;
+  $('timeTab').setAttribute('aria-pressed', 'false');
   $('lab').hidden = !lab;
   $('reviewPane').hidden = lab;
   $('labTab').setAttribute('aria-pressed', String(lab));
@@ -1040,6 +1378,356 @@ if (startedInLab) {
   reviewOrigin = comparison;
   render();
 }
+
+
+const timeExamples = [
+  {
+    initial:{filter:'All', saved:[]}, steps:['Save Oxford','Filter UK','Clear filters','Save Delhi'],
+    before:(state, action) => {
+      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Clear filters') return {...state, filter:'All'};
+      if (action.startsWith('Save ')) {
+        const name = action.slice(5);
+        return {...state, saved:[...new Set([...state.saved,name])]};
+      }
+      return state;
+    },
+    after:(state, action) => {
+      if (action === 'Filter UK') return {...state, filter:'UK'};
+      if (action === 'Clear filters') return {filter:'All', saved:[]};
+      if (action.startsWith('Save ')) {
+        const name = action.slice(5);
+        if (state.saved.includes(name)) return state;
+        return {...state, saved:[...state.saved,name]};
+      }
+      return state;
+    }
+  },
+  {
+    initial:{items:0}, steps:['Add','Add','Remove','Remove','Remove'],
+    before:(state, action) => {
+      const delta = action === 'Add' ? 1 : -1;
+      return {items:Math.max(0, state.items + delta)};
+    },
+    after:(state, action) => {
+      const delta = action === 'Add' ? 1 : -1;
+      return {items:state.items + delta};
+    }
+  },
+  {
+    initial:{text:'',history:[]}, steps:['A','B','Undo','Undo'],
+    before:(state, action) => {
+      if (action === 'Undo') {
+        if (!state.history.length) return state;
+        return {text:state.history.at(-1), history:state.history.slice(0,-1)};
+      }
+      return {text:state.text+action, history:[...state.history,state.text]};
+    },
+    after:(state, action) => {
+      if (action === 'Undo') {
+        if (!state.history.length) throw Error('Nothing to undo');
+        return {text:state.history.at(-1), history:[]};
+      }
+      return {text:state.text+action, history:[...state.history,state.text]};
+    }
+  },
+  {
+    initial:0, steps:[1,2,-1],
+    before:(state, action) => state + action,
+    after:(state, action) => state + action
+  }
+];
+
+function timeDownload(body, filename) {
+  const anchor = document.createElement('a');
+  anchor.href = URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 30000);
+}
+function shortAction(value) {
+  const str = typeof value === 'string' ? value : canonical(value);
+  return str.length > 35 ? str.slice(0,32) + '…' : str;
+}
+async function measureTime(code,plan,signal) {
+  const job = `async plan => {
+    ${walk.toString()}
+    const step = (
+    ${expression(code)}
+    );
+    return walk(step, plan);
+  }`;
+  const [result] = await execute(job,[[plan]],signal,6000000);
+  return result;
+}
+
+let timeData = null, timeBusy = null, activePath = 0, position = 0, playing = null;
+let timeEdited = false, exampleId = 0;
+const timeInputs = ['oldStep','newStep','initialState','sequence'];
+function stopPlay() {
+  clearInterval(playing);
+  playing = null;
+  $('replay').textContent = 'Replay';
+}
+function timeMessage(message, error=false) {
+  $('timeNotice').textContent = message;
+  $('timeNotice').className = error ? 'error' : '';
+}
+function timeLock(controller) {
+  timeBusy = controller;
+  for (const id of [...timeInputs,'runTime','locate','journeyPreset','journeyLimit']) $(id).disabled = !!controller;
+  $('stopTime').hidden = !controller;
+  $('openImpact').disabled = !!controller;
+  $('featureSelect').disabled = !!controller;
+  if (!controller && timeData) $('locate').disabled = !timeData.report.changed;
+}
+function importedMode(on) {
+  $('featureSelect').hidden = !on;
+  $('timeExport').hidden = on;
+  $('fixPanel').hidden = on;
+  $('readOnlyHint').textContent = on ? 'Read-only replay. Run comparison to return to the editor data.' :
+    'Load report.json from GitHub Actions to replay a pull request.';
+}
+function invalidateTime() {
+  importedMode(false);
+  stopPlay();
+  timeData = null;
+  $('impact').hidden = true;
+  timeMessage('Run the comparison to refresh the report.');
+}
+timeInputs.forEach(id => { $(id).oninput = () => { timeEdited = true; invalidateTime(); }; });
+$('journeyLimit').onchange = invalidateTime;
+$('stopTime').onclick = () => timeBusy?.abort();
+function setTimeExample(index) {
+  const item = timeExamples[index];
+  exampleId = index;
+  timeEdited = false;
+  $('journeyPreset').value = String(index);
+  $('initialState').value = JSON.stringify(item.initial);
+  $('sequence').value = JSON.stringify(item.steps);
+  $('oldStep').value = item.before.toString();
+  $('newStep').value = item.after.toString();
+  $('timeEdit').open = index === 3;
+  $('journeyLimit').value = '500';
+  invalidateTime();
+  timeMessage('');
+}
+$('journeyPreset').onchange = () => {
+  const next = Number($('journeyPreset').value);
+  const loadExample = () => {
+    setTimeExample(next);
+    if (next !== 3) return runJourneys(false);
+  };
+  if (!timeEdited) return loadExample();
+  $('journeyPreset').value = String(exampleId);
+  popup('Switch scenarios?', '<p>This replaces your edited actions and functions.</p><button class="primary" id="replaceTime">Replace edits</button><button id="keepTime">Keep editing</button>');
+  $('replaceTime').onclick = () => { dialog.close(); return loadExample(); };
+  $('keepTime').onclick = () => dialog.close();
+};
+
+function timePlan() {
+  let initial, sequence;
+  try { initial = JSON.parse($('initialState').value); }
+  catch { throw Error('Enter the starting state as JSON.'); }
+  try { sequence = JSON.parse($('sequence').value); }
+  catch { throw Error('Enter the sequence as a JSON array.'); }
+  if (!Array.isArray(sequence) || !sequence.length || sequence.length > 30)
+    throw Error('Enter 1–30 actions in a JSON array.');
+  const actions = [...new Map(sequence.map(a => [canonical(a),a])).values()];
+  return buildPlan({initial,actions, journeys:[{name:'Your sequence',steps:sequence}],
+    depth:8,limit:Number($('journeyLimit').value)});
+}
+
+async function runJourneys(edited = true) {
+  if (timeBusy) return;
+  invalidateTime();
+  const controller = new AbortController();
+  timeLock(controller);
+  try {
+    const plan = timePlan();
+    const oldCode = $('oldStep').value, newCode = $('newStep').value;
+    timeMessage('Running ' + plan.paths.length + ' journeys…');
+    // Immediate previews only use bundled functions. Edited text always uses workers.
+    const run = async (code,side) => {
+      try {
+        return edited ? await measureTime(code,plan,controller.signal) : await walk(timeExamples[exampleId][side],plan);
+      } catch (err) { throw Error((side === 'before' ? 'Before' : 'After') + ' · ' + err.message); }
+    };
+    const [previous,current] = await Promise.all([run(oldCode,'before'),run(newCode,'after')]);
+    if (controller.signal.aborted) throw Error('Stopped.');
+    const report = impact(plan,previous,current);
+    timeData = {plan,previous,oldCode,newCode,report};
+    timeMessage('');
+    showReport(report);
+    if (edited) $('metrics').scrollIntoView({block:'nearest'});
+  } catch (err) {
+    timeMessage(controller.signal.aborted ? 'Stopped.' : err.message,true);
+  } finally { controller.abort(); timeLock(null); }
+}
+$('runTime').onclick = () => runJourneys();
+
+function showReport(r) {
+  const stats = [[r.total,'Journeys'],[r.changed,'Changed'],[r.newErrors,'New errors'],[r.sharedErrors,'Shared errors']];
+  $('metrics').innerHTML = stats.map(([n,label],i) => `<div class="panel metric ${i && n?'warn':''}"><b>${n}</b><small>${label}</small></div>`).join('');
+  $('impact').hidden = false;
+  const {before,after} = r.timing;
+  $('timeCost').textContent = before.calls ?
+    'Action time · Before '+before.milliseconds+' ms ('+before.calls+' calls) · After '+after.milliseconds+' ms ('+after.calls+' calls). Single run, timings vary.' :
+    'Recorded steps only. Timing details are in the original report.';
+  $('caseSelect').innerHTML = r.cases.map((c,i) => `<option value="${i}">${escape(c.name)} · ${c.status}</option>`).join('');
+  $('shortPath').disabled = !r.changed;
+  $('locate').disabled = !r.changed;
+  $('diagnosis').textContent = r.changed ? 'Reverse one edit at a time in a copy and rerun the journeys. Your code stays untouched.' :
+    r.sharedErrors ? 'Both versions threw the same error on some journeys. Inspect those steps.' : 'Both versions agree on every tested step. Try another action or a longer sequence.';
+  $('correction').innerHTML = '';
+  choosePath(0);
+}
+function choosePath(index) {
+  stopPlay();
+  activePath = index;
+  $('caseSelect').value = String(index);
+  const c = timeData.report.cases[index];
+  position = c.first >= 0 ? c.first + 1 : Math.max(c.before.length,c.after.length);
+  showStep();
+}
+function showStep() {
+  const r = timeData.report, c = r.cases[activePath];
+  const max = Math.max(c.before.length,c.after.length);
+  const intro = c.first < 0 ? (c.status === 'Shared error' ? 'Both versions stopped with the same error.' : 'All recorded states match.') :
+    `First difference at step ${c.first+1} · <code>${escape(c.field)}</code>`;
+  $('traceInfo').innerHTML = `<strong>${intro}</strong>${position ? '<div>Action · <code>'+renderValue(c.steps[position-1])+'</code></div>' : '<div>Initial state</div>'}`;
+  const labels = ['Start',...c.steps.slice(0,max).map((a,i) => (i+1)+' · '+shortAction(a))];
+  $('timeSteps').innerHTML = labels.map((s,i) => `<button data-moment="${i}" class="${c.first>=0 && i===c.first+1?'split':''}" aria-pressed="${i===position}">${escape(s)}</button>`).join('');
+  document.querySelectorAll('[data-moment]').forEach((b,i) => b.onclick = () => { stopPlay(); position=i; showStep(); });
+  const old = position ? c.before[position-1] : {state:r.initial};
+  const next = position ? c.after[position-1] : {state:r.initial};
+  const different = !old || !next || canonical(old) !== canonical(next);
+  $('states').innerHTML = [old,next].map((entry,i) => {
+    const output = !entry ? 'Stopped at an earlier error' : 'error' in entry ? 'Error · '+entry.error : JSON.stringify(entry.state,null,2);
+    return `<div class="snapshot ${different && i?'altered':''}"><b>${i?'After':'Before'}</b><pre>${escape(output)}</pre></div>`;
+  }).join('');
+  $('prevStep').disabled = position === 0;
+  $('nextStep').disabled = position >= max;
+}
+$('caseSelect').onchange = () => choosePath(Number($('caseSelect').value));
+$('shortPath').onclick = () => { if (timeData?.report.shortest >= 0) choosePath(timeData.report.shortest); };
+$('prevStep').onclick = () => { stopPlay(); position--; showStep(); };
+$('nextStep').onclick = () => { stopPlay(); position++; showStep(); };
+$('replay').onclick = () => {
+  if (playing) return stopPlay();
+  const c = timeData.report.cases[activePath];
+  const max = Math.max(c.before.length,c.after.length);
+  position = 0; showStep();
+  $('replay').textContent = 'Stop replay';
+  playing = setInterval(() => {
+    position++; showStep();
+    if (position >= max) stopPlay();
+  },950);
+};
+$('saveJourney').onclick = () => {
+  const side = $('expectedSide').value || 'before';
+  timeDownload(journeyTest(timeData.report,activePath,side),'journey.test.mjs');
+};
+$('saveReport').onclick = () => {
+  const {report,checks} = timeData;
+  timeDownload(JSON.stringify({...report,rollbacks:checks?.trials},null,2),'journeys.json');
+};
+$('locate').onclick = async () => {
+  if (!timeData || timeBusy || !timeData.report.changed) return;
+  const controller = new AbortController();
+  timeLock(controller);
+  $('correction').innerHTML = '';
+  $('diagnosis').textContent = 'Testing edits in temporary copies…';
+  const {oldCode,newCode,plan,previous,report} = timeData;
+  try {
+    const checks = await diagnose(oldCode,newCode,report,async source => {
+      const run = await measureTime(source,plan,controller.signal);
+      return impact(plan,previous,run);
+    },controller.signal);
+    timeData.checks = checks;
+    const best = checks.best;
+    if (!best) {
+      $('diagnosis').textContent = checks.trials.length ? 'No tested single rollback reduced the differences without introducing a new changed journey. Inspect the first changed action.' : 'No editable block found. Check for nondeterminism or functions longer than 600 lines.';
+      if (checks.trials[0]?.error) $('diagnosis').textContent += ' First trial · '+checks.trials[0].error;
+      return;
+    }
+    $('diagnosis').textContent = 'Reverting the edit at line '+best.line+' restored '+best.restored+' of '+report.changed+' changed journeys. '+best.remaining+' still differ.'+(best.fullRevert?' This replaces the entire change.':'')+' Check that the previous behavior is intended.';
+    $('correction').innerHTML = `<div class="timeGrid"><div class="snapshot altered"><b>Remove</b><pre>${escape(best.removed||'(nothing)')}</pre></div><div class="snapshot"><b>Restore</b><pre>${escape(best.restore||'(nothing)')}</pre></div></div>
+      <button id="saveCandidate">Download tested version</button>`;
+    $('saveCandidate').onclick = () => timeDownload('export default (\n'+expression(best.candidate)+'\n);\n','solution.mjs');
+  } catch (err) { $('diagnosis').textContent = err.message; }
+  finally { controller.abort(); timeLock(null); }
+};
+
+let timeLoaded = false;
+function openTime() {
+  $('lab').hidden = $('reviewPane').hidden = true;
+  $('timePane').hidden = false;
+  for (const id of ['reviewTab','labTab','timeTab']) $(id).setAttribute('aria-pressed',String(id==='timeTab'));
+  if (!timeLoaded) {
+    timeLoaded = true;
+    setTimeExample(0);
+    return runJourneys(false);
+  }
+}
+$('timeTab').onclick = openTime;
+if (startedInLab) openTime();
+
+// Rebuild the verdict from recorded frames. Do not run functions, apply edits,
+// or trust precomputed status text from a loaded report.
+function readFeature(f) {
+  if (!Array.isArray(f?.cases) || !f.cases.length || f.cases.length>2000)
+    throw Error('Expected 1–2,000 recorded journeys per feature.');
+  const paths = f.cases.map(c => {
+    if (!Array.isArray(c.steps) || !c.steps.length || c.steps.length>30 ||
+        typeof c.name !== 'string' || c.name.length>96) throw Error('Invalid recorded journey.');
+    for (const frames of [c.before,c.after]) {
+      if (!Array.isArray(frames) || !frames.length || frames.length>c.steps.length ||
+          (frames.length < c.steps.length && typeof frames.at(-1)?.error !== 'string'))
+        throw Error('Incomplete recorded states.');
+      frames.forEach((frame,i) => {
+        if (!frame || Object.keys(frame).length !== 1 ||
+            (!Object.hasOwn(frame,'state') && !(i === frames.length-1 && typeof frame.error==='string')))
+          throw Error('Invalid recorded step.');
+      });
+    }
+    canonical(c);
+    return {name:c.name,steps:c.steps};
+  });
+  canonical(f.initial);
+  const run = side => ({traces:f.cases.map(c=>c[side]),elapsed:0,calls:0});
+  return impact({initial:f.initial,paths},run('before'),run('after'));
+}
+let importedFeatures = [];
+function openFeature(i) {
+  stopPlay();
+  const report = importedFeatures[i];
+  timeData = {report};
+  showReport(report);
+  importedMode(true);
+  timeMessage('Viewing saved results. No imported code was run.');
+  if (report.shortest>=0) choosePath(report.shortest);
+}
+$('openImpact').onclick = () => $('impactFile').click();
+$('featureSelect').onchange = () => openFeature(Number($('featureSelect').value));
+$('impactFile').onchange = async () => {
+  const file = $('impactFile').files[0];
+  if (!file || timeBusy) return;
+  timeLock(new AbortController());
+  try {
+    if (file.size>32000000) throw Error('Choose a report under 32 MB.');
+    const data = JSON.parse(await file.text());
+    const features = data.format === 'caseveto-time-1' ? data.features : [data];
+    if (!Array.isArray(features) || !features.length || features.length>8) throw Error('Invalid feature list.');
+    const parsed = features.map(readFeature);
+    importedFeatures = parsed;
+    $('featureSelect').innerHTML = features.map((f,i) => '<option value="'+i+'">'+
+      escape(typeof f.name === 'string' ? f.name.slice(0,80) : 'Recorded sequence')+'</option>').join('');
+    $('featureSelect').value = '0';
+    openFeature(0);
+  } catch (e) { timeMessage('Could not open report. '+e.message,true); }
+  finally { $('impactFile').value = ''; timeLock(null); }
+};
 
 </script>
 </body>
